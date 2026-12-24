@@ -162,6 +162,15 @@ namespace Sarnic.Gorsel
                 var isik = ortam.GetComponent<Light2D>();
                 Dogrula(ortam.tema == tema && Mathf.Approximately(isik.intensity, tema == SarnicAtmosfer.Tema.Lanetli ? .42f : .77f),
                     "OrtamTest atmosferi: " + tema);
+                var dekor = Object.FindObjectsByType<SarnicDuvarAksani>(FindObjectsInactive.Exclude);
+                string simge = tema switch
+                {
+                    SarnicAtmosfer.Tema.Unutulmus => "KokluParmaklik",
+                    SarnicAtmosfer.Tema.Lanetli => "KirikHeykel",
+                    _ => "BronzAdak"
+                };
+                Dogrula(dekor.Any(d => d.GetComponent<SpriteRenderer>().sprite &&
+                    d.GetComponent<SpriteRenderer>().sprite.name == simge), "Atmosfere özgü duvar dekoru: " + simge);
                 Cek("OrtamTest_" + tema, kamera.GetComponent<Camera>(), 576, 1024);
             }
             foreach (float p in new[] { .30f, .68f, 1f })
@@ -333,11 +342,13 @@ namespace Sarnic.Gorsel
             {
                 prova.Goster(i);
                 yield return null;
+                float acildi = Time.realtimeSinceStartup + .30f;
+                while (Time.realtimeSinceStartup < acildi) yield return null;
                 var canvas = Bul<Canvas>();
                 Dogrula(canvas.name == NisaGorselKurulum.Ekranlar[i] && canvas.GetComponent<CanvasScaler>() &&
                     canvas.GetComponentsInChildren<Selectable>().Length > 0,
                     "UI prefab örneği: " + NisaGorselKurulum.Ekranlar[i]);
-                foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1440, 2960), new Vector2Int(1200, 1600) })
+                foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1440, 2960) })
                     Cek(canvas.name + "_" + boyut.x + "x" + boyut.y, kamera, boyut.x / 2, boyut.y / 2, canvas);
             }
         }
@@ -353,7 +364,14 @@ namespace Sarnic.Gorsel
             Dogrula(arka.sprite.name == "KapakSarnic" && kamera.backgroundColor.b < .1f,
                 "SampleScene açılışı mavi boşluk yerine sarnıç kadrajını gösteriyor.");
             Cek("SampleScene_acilis", kamera, 540, 960, canvas);
+            var goz = acilis.transform.Find("Uzaktaki Gözler").GetComponent<Image>();
+            float gozuBekle = Time.realtimeSinceStartup + 6f;
+            while (goz.color.a < .20f && Time.realtimeSinceStartup < gozuBekle) yield return null;
+            Dogrula(goz.color.a >= .20f, "Sinematik açılışta uzaktaki gözler kısa süre belirdi.");
+            Cek("SampleScene_goz", kamera, 540, 960, canvas);
             acilis.transform.Find("GuvenliAlan/Basla").GetComponent<Button>().onClick.Invoke();
+            float son = Time.realtimeSinceStartup + .75f;
+            while (acilis.activeSelf && Time.realtimeSinceStartup < son) yield return null;
             var ui = Bul<HorrorUI>();
             var menu = ui.transform.Find("HorrorCanvas/Menu");
             Dogrula(!acilis.activeSelf && ui && !Bul<HorrorTestKeys>() &&
@@ -378,10 +396,16 @@ namespace Sarnic.Gorsel
                 var kamera = Camera.main;
                 var gecis = Bul<SarnicGorselGecis>();
                 var karakter = Bul<SarnicKarakterGorseli>();
+                var yankilar = Bul<SarnicSuYankisi>();
                 Dogrula(ui && korku && ses && ekip && kamera && gecis && karakter && Bul<HorrorTestKeys>(),
                     "Özgün ekip bileşenleri ve prova sahnesinin görsel referansları bağlı.");
                 var kok = ui.transform.Find("HorrorCanvas");
                 var menu = kok.Find("Menu");
+                menu.Find("NasilOynanir").GetComponent<Button>().onClick.Invoke();
+                var yardim = ekip.transform.Find("NasilOynanir(Clone)");
+                Dogrula(yardim && yardim.gameObject.activeSelf, "Ana menüden oynanış kartı açılıyor.");
+                yardim.Find("GuvenliAlan/Geri").GetComponent<Button>().onClick.Invoke();
+                Dogrula(!yardim.gameObject.activeSelf, "Oynanış kartı ana menüye geri dönüyor.");
                 menu.Find("Ayarlar").GetComponent<Button>().onClick.Invoke();
                 var ayarlar = ekip.transform.Find("Ayarlar(Clone)");
                 Dogrula(ayarlar.gameObject.activeSelf, "Gotik ayarlar prefab'ı ekip menüsünden açılıyor.");
@@ -401,6 +425,9 @@ namespace Sarnic.Gorsel
                 var tus = Bul<MekanikTusGorseli>();
                 GameEvents.RaiseCorrectKeyPressed(tus.transform.position);
                 Dogrula(tus.durum == MekanikTusGorseli.Durum.Basilmis, "Doğru tuş olayından Nisa'nın basma karesi tetiklendi.");
+                Dogrula(yankilar && yankilar.GetComponentsInChildren<SpriteRenderer>().Any(r =>
+                    r.enabled && Vector2.Distance(r.transform.position, tus.transform.position) < .01f),
+                    "Platform etkileşimi havuzdan su yankısı başlattı.");
                 kamera.aspect = 9 / 16f;
                 kamera.orthographicSize = 8;
                 var yuvalar = Object.FindObjectsByType<SarnicGozYuvasi>(FindObjectsInactive.Exclude);
@@ -435,6 +462,8 @@ namespace Sarnic.Gorsel
                     "Bölüm tamamlanınca gotik sonuç ekranı canavar görseli kapanmışken açıldı.");
                 Dogrula(anahtarlar.Select(k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null)
                     .SequenceEqual(degerler), "Klavye provası gerçek rekor ve ses tercihlerini değiştirmiyor.");
+                an = Time.realtimeSinceStartup + .30f;
+                while (Time.realtimeSinceStartup < an) yield return null;
                 Cek("Ekip_Sonuc", kamera, 540, 960, sonuc.GetComponent<Canvas>());
             }
             finally

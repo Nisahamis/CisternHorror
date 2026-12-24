@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8455313909697318611}
   - component: {fileID: 3291471245446943935}
   - component: {fileID: 7685104640080378210}
+  - component: {fileID: 740826773765942164}
   m_Layer: 5
   m_Name: AnaMenu
   m_TagString: Untagged
@@ -121,6 +122,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &740826773765942164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295632039782230953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &566445298417691163
 GameObject:
   m_ObjectHideFlags: 0
@@ -133,6 +146,7 @@ GameObject:
   - component: {fileID: 5867457609127329055}
   - component: {fileID: 8571006612347863512}
   - component: {fileID: 7673913788743611707}
+  - component: {fileID: 6976310892398777719}
   m_Layer: 5
   m_Name: Devam
   m_TagString: Untagged
@@ -242,6 +256,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6976310892398777719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566445298417691163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &1329939231180935129
 GameObject:
   m_ObjectHideFlags: 0
@@ -254,6 +280,8 @@ GameObject:
   - component: {fileID: 320466006658255602}
   - component: {fileID: 4678639394999107414}
   - component: {fileID: 5999413182879797632}
+  - component: {fileID: 4154590151334617674}
+  - component: {fileID: 6446956349324191266}
   m_Layer: 5
   m_Name: Duraklatma
   m_TagString: Untagged
@@ -346,6 +374,31 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &4154590151334617674
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329939231180935129}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &6446956349324191266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329939231180935129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b2695fecd15f247a02c25b9d28917b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicKatmanBelirme
+  sure: 0.22
 --- !u!1 &2537270715590815226
 GameObject:
   m_ObjectHideFlags: 0
@@ -830,6 +883,7 @@ GameObject:
   - component: {fileID: 2420947007637191281}
   - component: {fileID: 109328912802491892}
   - component: {fileID: 4992377457798547442}
+  - component: {fileID: 8140918114031176907}
   m_Layer: 5
   m_Name: Ayarlar
   m_TagString: Untagged
@@ -939,6 +993,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8140918114031176907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8979966773927061849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &9079273444825568952
 GameObject:
   m_ObjectHideFlags: 0
