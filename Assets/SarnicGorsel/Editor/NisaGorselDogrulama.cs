@@ -184,6 +184,7 @@ namespace Sarnic.Gorsel
             yield return null;
             Temel();
             var prova = Bul<NisaParkurProva>();
+            prova.enabled = false;
             prova.StopAllCoroutines();
             var efekt = Bul<SarnicGorselGecis>();
             efekt.Karart(false);
