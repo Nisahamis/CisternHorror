@@ -5,6 +5,7 @@ namespace CisternHorror.KorkuArayuz
     /// <summary>
     /// Bütün korku sesleri: tuş sesleri, canavar, su damlaları, su uğultusu
     /// ve su yükseldikçe / hata yapıldıkça hızlanan kalp atışı.
+    /// Bölüm ilerledikçe hepsi yoğunlaşır.
     /// </summary>
     public class HorrorAudio : MonoBehaviour
     {
@@ -18,7 +19,8 @@ namespace CisternHorror.KorkuArayuz
 
         float water;
         int mistakes;
-        bool alive = true;
+        float fear;             // bölümle artan korku, 0-1
+        bool playing;
         float nextBeat;
         float nextDrip;
 
@@ -41,6 +43,7 @@ namespace CisternHorror.KorkuArayuz
             ambience.loop = true;
             ambience.volume = 0.08f;
             ambience.Play();
+            HorrorProgress.ApplyVolume();
 
             nextDrip = Time.unscaledTime + 2f;
         }
@@ -66,6 +69,7 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.WrongKeyPressed += OnWrongKey;
             GameEvents.WaterLevelChanged += OnWaterLevel;
             GameEvents.PlayerDied += OnPlayerDied;
+            GameEvents.ReturnToMenuRequested += OnReturnToMenu;
         }
 
         void OnDisable()
@@ -75,16 +79,20 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.WrongKeyPressed -= OnWrongKey;
             GameEvents.WaterLevelChanged -= OnWaterLevel;
             GameEvents.PlayerDied -= OnPlayerDied;
+            GameEvents.ReturnToMenuRequested -= OnReturnToMenu;
         }
 
         void Update()
         {
+            if (GameEvents.IsPaused)
+                return;
+
             float now = Time.unscaledTime;
-            float tension = Mathf.Clamp01(Mathf.Max(water, mistakes * 0.4f));
+            float tension = Mathf.Clamp01(Mathf.Max(water, Mathf.Max(mistakes * 0.4f, fear * 0.35f)));
 
-            ambience.volume = Mathf.Lerp(0.08f, 0.45f, water);
+            ambience.volume = Mathf.Lerp(Mathf.Lerp(0.08f, 0.2f, fear), 0.5f, water);
 
-            if (alive && tension > 0.15f && now >= nextBeat)
+            if (playing && tension > 0.15f && now >= nextBeat)
             {
                 sfx.PlayOneShot(heartbeat, Mathf.Lerp(0.25f, 0.9f, tension));
                 nextBeat = now + Mathf.Lerp(1.3f, 0.42f, tension);
@@ -94,7 +102,7 @@ namespace CisternHorror.KorkuArayuz
             {
                 variable.pitch = Random.Range(0.8f, 1.3f);
                 variable.PlayOneShot(drip, Random.Range(0.1f, 0.3f));
-                nextDrip = now + Random.Range(1.5f, 5f);
+                nextDrip = now + Random.Range(1.5f, 5f) * Mathf.Lerp(1f, 0.5f, fear);
             }
         }
 
@@ -102,7 +110,16 @@ namespace CisternHorror.KorkuArayuz
         {
             mistakes = 0;
             water = 0f;
-            alive = true;
+            fear = HorrorProgress.FearFor(level);
+            playing = true;
+        }
+
+        void OnReturnToMenu()
+        {
+            mistakes = 0;
+            water = 0f;
+            fear = 0f;
+            playing = false;
         }
 
         void OnCorrectKey(Vector3 position) => sfx.PlayOneShot(keyCorrect, 0.35f);
@@ -115,7 +132,7 @@ namespace CisternHorror.KorkuArayuz
 
         void OnWaterLevel(float level) => water = level;
 
-        void OnPlayerDied(DeathCause cause, Vector3 position) => alive = false;
+        void OnPlayerDied(DeathCause cause, Vector3 position) => playing = false;
 
         public void PlayRoar() => sfx.PlayOneShot(roar, 1f);
 

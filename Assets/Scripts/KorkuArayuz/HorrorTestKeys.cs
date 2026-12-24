@@ -13,17 +13,21 @@ namespace CisternHorror.KorkuArayuz
     {
         bool active = true;
         bool raising;
-        bool dead;
+        bool playing;
         int level = 1;
         int mistakes;
         float water;
         GUIStyle style;
+
+        // Ana menü kapalıysa "BAŞLA" beklenmez.
+        void Start() => playing = !HorrorConfig.Load().showMainMenu;
 
         void OnEnable()
         {
             GameEvents.LevelStarted += OnAnyLevelStarted;
             GameEvents.StartGameRequested += OnStartOrRestart;
             GameEvents.RestartRequested += OnStartOrRestart;
+            GameEvents.ReturnToMenuRequested += OnReturnToMenu;
         }
 
         void OnDisable()
@@ -31,6 +35,7 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.LevelStarted -= OnAnyLevelStarted;
             GameEvents.StartGameRequested -= OnStartOrRestart;
             GameEvents.RestartRequested -= OnStartOrRestart;
+            GameEvents.ReturnToMenuRequested -= OnReturnToMenu;
         }
 
         // LevelStarted'ı biz göndermediysek gerçek oynanış kodu var demektir: test modunu kapat.
@@ -46,18 +51,24 @@ namespace CisternHorror.KorkuArayuz
                 StartLevel();
         }
 
+        void OnReturnToMenu()
+        {
+            playing = false;
+            level = 1;
+        }
+
         void StartLevel()
         {
             mistakes = 0;
             water = 0f;
-            dead = false;
+            playing = true;
             Raise(() => GameEvents.RaiseLevelStarted(level));
         }
 
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (!active || dead || keyboard == null)
+            if (!active || !playing || GameEvents.IsPaused || keyboard == null)
                 return;
 
             var position = PlayerPosition();
@@ -73,7 +84,7 @@ namespace CisternHorror.KorkuArayuz
                     Die(DeathCause.SecondMistake, position);
             }
 
-            if (keyboard.digit3Key.wasPressedThisFrame)
+            if (playing && keyboard.digit3Key.wasPressedThisFrame)
             {
                 water = Mathf.Min(1f, water + 0.1f);
                 Raise(() => GameEvents.RaiseWaterLevelChanged(water));
@@ -81,20 +92,20 @@ namespace CisternHorror.KorkuArayuz
                     Die(DeathCause.Drowned, position);
             }
 
-            if (keyboard.digit4Key.wasPressedThisFrame)
+            if (playing && keyboard.digit4Key.wasPressedThisFrame)
             {
                 Raise(() => GameEvents.RaiseLevelCompleted(level));
                 level++;
                 StartLevel();
             }
 
-            if (keyboard.digit5Key.wasPressedThisFrame)
+            if (playing && keyboard.digit5Key.wasPressedThisFrame)
                 Die(DeathCause.Drowned, position);
         }
 
         void Die(DeathCause cause, Vector3 position)
         {
-            dead = true;
+            playing = false;
             Raise(() => GameEvents.RaisePlayerDied(cause, position));
         }
 

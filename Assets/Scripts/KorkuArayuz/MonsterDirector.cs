@@ -6,6 +6,7 @@ namespace CisternHorror.KorkuArayuz
     /// <summary>
     /// Canavarın sahnedeki davranışı:
     /// - İlk yanlış tuşta karanlıkta kırmızı gözler belirir ve uzaktan hırıltı gelir.
+    /// - 2. bölümden itibaren gözler hata yapılmasa da belirir, bölüm ilerledikçe sıklaşır.
     /// - Ölümde canavar oyuncunun arkasından (ya da sudan) gelir, saldırır, sonra ölüm ekranı açılır.
     /// </summary>
     public class MonsterDirector : MonoBehaviour
@@ -19,6 +20,9 @@ namespace CisternHorror.KorkuArayuz
         SpriteRenderer eyes;
         Coroutine glimpseRoutine;
         Coroutine attackRoutine;
+        bool playing;
+        float fear;             // bölümle artan korku, 0-1
+        float nextGlimpse;
 
         void Awake()
         {
@@ -38,6 +42,8 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.PlayerDied += OnPlayerDied;
             GameEvents.LevelStarted += OnLevelStarted;
             GameEvents.RestartRequested += HideAll;
+            GameEvents.LevelCompleted += OnLevelCompleted;
+            GameEvents.ReturnToMenuRequested += OnReturnToMenu;
         }
 
         void OnDisable()
@@ -46,23 +52,55 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.PlayerDied -= OnPlayerDied;
             GameEvents.LevelStarted -= OnLevelStarted;
             GameEvents.RestartRequested -= HideAll;
+            GameEvents.LevelCompleted -= OnLevelCompleted;
+            GameEvents.ReturnToMenuRequested -= OnReturnToMenu;
         }
 
-        void OnLevelStarted(int level) => HideAll();
+        void Update()
+        {
+            if (playing && fear > 0f && Time.time >= nextGlimpse)
+                StartGlimpse();
+        }
+
+        void OnLevelStarted(int level)
+        {
+            HideAll();
+            fear = HorrorProgress.FearFor(level);
+            playing = true;
+            ScheduleGlimpse();
+        }
+
+        void OnLevelCompleted(int level) => playing = false;
+
+        void OnReturnToMenu()
+        {
+            playing = false;
+            HideAll();
+        }
+
+        // Başlarda 20-30, ileri bölümlerde 6-9 saniyede bir.
+        void ScheduleGlimpse() =>
+            nextGlimpse = Time.time + Mathf.Lerp(24f, 6f, fear) * Random.Range(0.9f, 1.4f);
+
+        void StartGlimpse()
+        {
+            if (glimpseRoutine != null)
+                StopCoroutine(glimpseRoutine);
+            glimpseRoutine = StartCoroutine(Glimpse());
+            ScheduleGlimpse();
+        }
 
         void OnWrongKey(int mistakeCount, Vector3 keyPosition)
         {
             CameraShake.Shake(mistakeCount >= 2 ? 0.35f : 0.18f, 0.3f);
+            Haptics.Vibrate(120, 160);
             if (mistakeCount == 1)
-            {
-                if (glimpseRoutine != null)
-                    StopCoroutine(glimpseRoutine);
-                glimpseRoutine = StartCoroutine(Glimpse());
-            }
+                StartGlimpse();
         }
 
         void OnPlayerDied(DeathCause cause, Vector3 playerPosition)
         {
+            playing = false;
             if (glimpseRoutine != null)
                 StopCoroutine(glimpseRoutine);
             if (attackRoutine != null)
@@ -95,12 +133,12 @@ namespace CisternHorror.KorkuArayuz
             float halfWidth = halfHeight * cam.aspect;
             float side = Random.value < 0.5f ? -1f : 1f;
             var center = cam.transform.position;
-            eyes.transform.position = new Vector3(center.x + side * halfWidth * 0.75f, center.y - halfHeight * 0.55f, 0f);
+            eyes.transform.position = new Vector3(center.x + side * halfWidth * 0.75f, center.y + halfHeight * Random.Range(-0.7f, 0.4f), 0f);
             eyes.transform.localScale = Vector3.one * halfWidth * 0.35f;
 
             HorrorAudio.Instance?.PlayDistantGrowl();
             yield return FadeSprite(eyes, 0f, 1f, 0.35f);
-            yield return new WaitForSecondsRealtime(0.7f);
+            yield return new WaitForSeconds(0.7f);
             yield return FadeSprite(eyes, 1f, 0f, 0.5f);
             eyes.gameObject.SetActive(false);
         }
@@ -134,6 +172,7 @@ namespace CisternHorror.KorkuArayuz
             CameraShake.Shake(0.6f, 0.5f);
             HorrorUI.Instance?.Flash(0.8f);
             HorrorAudio.Instance?.PlayAttack();
+            Haptics.Vibrate(600, 255);
             SetAlpha(monster, 1f);
             const float lunge = 0.18f;
             for (float t = 0f; t < lunge; t += Time.unscaledDeltaTime)
@@ -166,7 +205,7 @@ namespace CisternHorror.KorkuArayuz
 
         static IEnumerator FadeSprite(SpriteRenderer renderer, float from, float to, float duration)
         {
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < duration; t += Time.deltaTime)
             {
                 SetAlpha(renderer, Mathf.Lerp(from, to, t / duration));
                 yield return null;

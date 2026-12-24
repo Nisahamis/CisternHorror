@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -10,7 +11,8 @@ namespace CisternHorror.KorkuArayuz
     /// <summary>
     /// Bütün arayüz koddan kurulur (sahne dosyasına dokunmaz, ekiple çakışmaz):
     /// ana menü, HUD (bölüm, hata hakları, su çubuğu), kırmızı flaş,
-    /// gerilimle koyulaşan karanlık kenarlık (vignette), bölüm yazısı ve ölüm ekranı.
+    /// gerilimle koyulaşan karanlık kenarlık (vignette), bölüm yazısı,
+    /// duraklatma menüsü ve ölüm ekranı.
     /// </summary>
     public class HorrorUI : MonoBehaviour
     {
@@ -29,20 +31,28 @@ namespace CisternHorror.KorkuArayuz
         Image waterFillImage;
         Image flash;
         Image vignette;
-        CanvasGroup menu, death, banner;
-        Text bannerText, deathTitle, deathSubtitle;
+        CanvasGroup menu, death, banner, pause;
+        Text bannerText, deathTitle, deathSubtitle, bestText, soundLabel;
+        RectTransform safeArea;
+        Rect appliedSafeArea;
 
         int mistakes;
         float water;
+        float fear;             // bölümle artan korku, 0-1
+        bool playing;
         Coroutine flashRoutine, bannerRoutine, deathRoutine;
 
         void Awake()
         {
             Instance = this;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Build();
             EnsureEventSystem();
 
+            RefreshBest();
+            RefreshSoundLabel();
             bool showMenu = HorrorConfig.Load().showMainMenu;
             SetVisible(menu, showMenu);
             hud.SetActive(!showMenu);
@@ -50,8 +60,11 @@ namespace CisternHorror.KorkuArayuz
 
         void OnDestroy()
         {
-            if (Instance == this)
-                Instance = null;
+            if (Instance != this)
+                return;
+            Instance = null;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
         }
 
         void OnEnable()
@@ -60,6 +73,7 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.WrongKeyPressed += OnWrongKey;
             GameEvents.WaterLevelChanged += SetWater;
             GameEvents.LevelCompleted += OnLevelCompleted;
+            GameEvents.PlayerDied += OnPlayerDied;
         }
 
         void OnDisable()
@@ -68,24 +82,42 @@ namespace CisternHorror.KorkuArayuz
             GameEvents.WrongKeyPressed -= OnWrongKey;
             GameEvents.WaterLevelChanged -= SetWater;
             GameEvents.LevelCompleted -= OnLevelCompleted;
+            GameEvents.PlayerDied -= OnPlayerDied;
         }
 
         void Update()
         {
-            // Su yükseldikçe ve hata yapıldıkça ekran kenarları kararır ve nabız gibi atar.
+            ApplySafeArea();
+
+            // Android'in geri tuşu da Escape olarak gelir.
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                SetPaused(!GameEvents.IsPaused);
+
+            // Bölüm ilerledikçe, su yükseldikçe ve hata yapıldıkça ekran kenarları kararır ve nabız gibi atar.
             float tension = Mathf.Clamp01(Mathf.Max(water, mistakes * 0.4f));
             float pulse = tension > 0.5f
                 ? Mathf.Sin(Time.unscaledTime * Mathf.Lerp(2f, 7f, tension)) * 0.06f * tension
                 : 0f;
             var color = vignette.color;
-            color.a = Mathf.Clamp01(Mathf.Lerp(0.45f, 0.95f, tension) + pulse);
+            color.a = Mathf.Clamp01(Mathf.Lerp(Mathf.Lerp(0.45f, 0.75f, fear), 0.98f, tension) + pulse);
             vignette.color = color;
+        }
+
+        // Telefon arka plana alınınca (arama gelmesi gibi) oyun kendiliğinden duraklar.
+        void OnApplicationPause(bool inBackground)
+        {
+            if (inBackground)
+                SetPaused(true);
         }
 
         // ---------------- Olaylar ----------------
 
         void OnLevelStarted(int level)
         {
+            SetPaused(false);
+            playing = true;
+            fear = HorrorProgress.FearFor(level);
+            HorrorProgress.RecordLevel(level);
             mistakes = 0;
             RefreshMistakes();
             SetWater(0f);
@@ -103,6 +135,12 @@ namespace CisternHorror.KorkuArayuz
             mistakes = Mathf.Clamp(mistakeCount, 0, mistakeIcons.Length);
             RefreshMistakes();
             Flash(mistakeCount >= 2 ? 0.7f : 0.45f);
+        }
+
+        void OnPlayerDied(DeathCause cause, Vector3 playerPosition)
+        {
+            SetPaused(false);
+            playing = false;
         }
 
         void OnLevelCompleted(int level) => ShowBanner("ÇIKIŞA ULAŞTIN", 1.4f);
@@ -146,6 +184,48 @@ namespace CisternHorror.KorkuArayuz
             SetVisible(menu, false);
             hud.SetActive(true);
             GameEvents.RaiseStartGameRequested();
+        }
+
+        void SetPaused(bool paused)
+        {
+            if (paused == GameEvents.IsPaused || (paused && !playing))
+                return;
+            Time.timeScale = paused ? 0f : 1f;
+            AudioListener.pause = paused;
+            SetVisible(pause, paused);
+            GameEvents.RaisePauseChanged(paused);
+        }
+
+        void OnSoundClicked()
+        {
+            HorrorProgress.Muted = !HorrorProgress.Muted;
+            RefreshSoundLabel();
+        }
+
+        void OnMenuClicked()
+        {
+            SetPaused(false);
+            playing = false;
+            fear = 0f;
+            mistakes = 0;
+            RefreshMistakes();
+            SetWater(0f);
+            RefreshBest();
+            if (bannerRoutine != null)
+                StopCoroutine(bannerRoutine);
+            SetVisible(banner, false);
+            SetVisible(death, false);
+            hud.SetActive(false);
+            SetVisible(menu, true);
+            GameEvents.RaiseReturnToMenuRequested();
+        }
+
+        void RefreshSoundLabel() => soundLabel.text = HorrorProgress.Muted ? "SES: KAPALI" : "SES: AÇIK";
+
+        void RefreshBest()
+        {
+            int best = HorrorProgress.BestLevel;
+            bestText.text = best > 0 ? "EN İYİ: BÖLÜM " + best : "";
         }
 
         void OnRestartClicked()
@@ -233,17 +313,18 @@ namespace CisternHorror.KorkuArayuz
             // HUD
             var hudRect = NewRect("HUD", root);
             Stretch(hudRect);
+            safeArea = hudRect;
             hud = hudRect.gameObject;
 
             levelText = NewText("Level", hudRect, "BÖLÜM 1", 56, TextAnchor.UpperLeft, Bone);
             Place(levelText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -60f), new Vector2(500f, 80f));
 
             var mistakeLabel = NewText("MistakeLabel", hudRect, "HATA", 40, TextAnchor.MiddleRight, Bone);
-            Place(mistakeLabel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-260f, -65f), new Vector2(200f, 70f));
+            Place(mistakeLabel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-260f, -190f), new Vector2(200f, 70f));
             for (int i = 0; i < mistakeIcons.Length; i++)
             {
                 var icon = NewImage("Mistake" + i, hudRect, EmptySlot);
-                Place(icon.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-60f - i * 90f, -65f), new Vector2(70f, 70f));
+                Place(icon.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-60f - i * 90f, -190f), new Vector2(70f, 70f));
                 mistakeIcons[i] = icon;
             }
 
@@ -257,6 +338,11 @@ namespace CisternHorror.KorkuArayuz
             waterFill.offsetMax = Vector2.zero;
             var waterLabel = NewText("Label", waterBar.transform, "SU", 34, TextAnchor.LowerCenter, Bone);
             Place(waterLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(120f, 50f));
+
+            var pauseRect = (RectTransform)NewButton("PauseButton", hudRect, "", Vector2.zero, () => SetPaused(true)).transform.parent;
+            Place(pauseRect, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-60f, -50f), new Vector2(110f, 110f));
+            Place(NewImage("BarLeft", pauseRect, Bone).rectTransform, Center, Center, new Vector2(-16f, 0f), new Vector2(14f, 50f));
+            Place(NewImage("BarRight", pauseRect, Bone).rectTransform, Center, Center, new Vector2(16f, 0f), new Vector2(14f, 50f));
 
             // Kırmızı flaş
             flash = NewImage("Flash", root, new Color(Blood.r, Blood.g, Blood.b, 0f));
@@ -277,7 +363,20 @@ namespace CisternHorror.KorkuArayuz
             deathSubtitle = NewText("Subtitle", death.transform, "", 46, TextAnchor.MiddleCenter, Bone);
             Place(deathSubtitle.rectTransform, Center, Center, new Vector2(0f, 90f), new Vector2(1000f, 120f));
             NewButton("RetryButton", death.transform, "TEKRAR DENE", new Vector2(0f, -200f), OnRestartClicked);
+            NewButton("DeathMenuButton", death.transform, "ANA MENÜ", new Vector2(0f, -390f), OnMenuClicked);
             SetVisible(death, false);
+
+            // Duraklatma menüsü
+            pause = NewGroup("Pause", root);
+            var pauseBackground = NewImage("Background", pause.transform, new Color(0f, 0f, 0f, 0.85f));
+            pauseBackground.raycastTarget = true;
+            Stretch(pauseBackground.rectTransform);
+            var pauseTitle = NewText("Title", pause.transform, "DURAKLATILDI", 100, TextAnchor.MiddleCenter, Bone);
+            Place(pauseTitle.rectTransform, Center, Center, new Vector2(0f, 380f), new Vector2(1000f, 200f));
+            NewButton("ResumeButton", pause.transform, "DEVAM ET", new Vector2(0f, 130f), () => SetPaused(false));
+            soundLabel = NewButton("SoundButton", pause.transform, "", new Vector2(0f, -60f), OnSoundClicked);
+            NewButton("PauseMenuButton", pause.transform, "ANA MENÜ", new Vector2(0f, -250f), OnMenuClicked);
+            SetVisible(pause, false);
 
             // Ana menü
             menu = NewGroup("Menu", root);
@@ -288,9 +387,23 @@ namespace CisternHorror.KorkuArayuz
             var subtitle = NewText("Subtitle", menu.transform, "Sarnıçtan çık.\nDoğru tuşları hatırla.\nSu yükseliyor.", 48, TextAnchor.MiddleCenter, Bone);
             Place(subtitle.rectTransform, Center, Center, new Vector2(0f, 60f), new Vector2(1000f, 260f));
             NewButton("StartButton", menu.transform, "BAŞLA", new Vector2(0f, -300f), OnStartClicked);
+            bestText = NewText("Best", menu.transform, "", 48, TextAnchor.MiddleCenter, Bone);
+            Place(bestText.rectTransform, Center, Center, new Vector2(0f, -470f), new Vector2(1000f, 100f));
         }
 
         static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
+
+        // HUD'u kamera çentiğinin dışında tutar.
+        void ApplySafeArea()
+        {
+            var area = Screen.safeArea;
+            if (area == appliedSafeArea || Screen.width <= 0 || Screen.height <= 0)
+                return;
+            appliedSafeArea = area;
+            var screen = new Vector2(Screen.width, Screen.height);
+            safeArea.anchorMin = area.min / screen;
+            safeArea.anchorMax = area.max / screen;
+        }
 
         void EnsureEventSystem()
         {
@@ -336,7 +449,7 @@ namespace CisternHorror.KorkuArayuz
             return rect.gameObject.AddComponent<CanvasGroup>();
         }
 
-        void NewButton(string name, Transform parent, string label, Vector2 position, UnityAction onClick)
+        Text NewButton(string name, Transform parent, string label, Vector2 position, UnityAction onClick)
         {
             var background = NewImage(name, parent, new Color(0.12f, 0.02f, 0.02f, 0.95f));
             background.raycastTarget = true;
@@ -355,6 +468,7 @@ namespace CisternHorror.KorkuArayuz
 
             var text = NewText("Label", background.transform, label, 64, TextAnchor.MiddleCenter, Bone);
             Stretch(text.rectTransform);
+            return text;
         }
 
         static void Stretch(RectTransform rect)
