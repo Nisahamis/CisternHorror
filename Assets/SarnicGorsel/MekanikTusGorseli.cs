@@ -18,11 +18,14 @@ namespace Sarnic.Gorsel
         float parlama;
         float sonParlama;
         MaterialPropertyBlock ilkOzellikler, efektOzellikleri;
+        Durum sonDurum;
+        bool canlaniyor;
 
         void OnEnable()
         {
             hedef = GetComponent<SpriteRenderer>();
             ilkRenk = hedef.color;
+            gecen = float.PositiveInfinity;
             Yenile();
         }
 
@@ -36,18 +39,32 @@ namespace Sarnic.Gorsel
             parlama = 0;
             sonParlama = 0;
             ilkOzellikler = null;
+            canlaniyor = false;
         }
 
         void Update()
         {
-            if (Application.IsPlaying(gameObject)) gecen += Time.deltaTime;
+            if (!Application.IsPlaying(gameObject))
+            {
+                Yenile();
+                return;
+            }
+            if (durum != sonDurum)
+            {
+                Goster(durum);
+                return;
+            }
+            if (!canlaniyor) return;
+            gecen += Time.deltaTime;
             Yenile();
+            canlaniyor = gecen < (durum == Durum.Basilmis ? basmaSuresi : batmaSuresi);
         }
 
         public void Goster(Durum deger)
         {
             durum = deger;
             gecen = float.PositiveInfinity;
+            canlaniyor = false;
             Yenile();
         }
 
@@ -64,12 +81,14 @@ namespace Sarnic.Gorsel
         {
             durum = yeni;
             gecen = 0;
+            canlaniyor = true;
             Yenile();
         }
 
         void Yenile()
         {
             if (!hedef) return;
+            sonDurum = durum;
             Sprite s = durum == Durum.Normal ? normal : durum == Durum.Basilmis ? basilmis : suyaBatma;
             bool oynuyor = Application.IsPlaying(gameObject);
             if (oynuyor && durum == Durum.SuyaBatma && gecen < batmaSuresi * .35f)
