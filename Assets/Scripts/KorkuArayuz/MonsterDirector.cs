@@ -1,4 +1,5 @@
 using System.Collections;
+using Sarnic.Gorsel;
 using UnityEngine;
 
 namespace CisternHorror.KorkuArayuz
@@ -23,6 +24,7 @@ namespace CisternHorror.KorkuArayuz
         bool playing;
         float fear;             // bölümle artan korku, 0-1
         float nextGlimpse;
+        SarnicGozYuvasi lastEyeSocket;
 
         void Awake()
         {
@@ -135,6 +137,16 @@ namespace CisternHorror.KorkuArayuz
             var center = cam.transform.position;
             eyes.transform.position = new Vector3(center.x + side * halfWidth * 0.75f, center.y + halfHeight * Random.Range(-0.7f, 0.4f), 0f);
             eyes.transform.localScale = Vector3.one * halfWidth * 0.35f;
+            var socket = SarnicGozYuvasi.Sec(cam, lastEyeSocket) ?? SarnicGozYuvasi.Sec(cam);
+            if (socket)
+            {
+                eyes.transform.position = socket.transform.position;
+                eyes.transform.localScale = Vector3.one * socket.Olcek;
+                eyes.sortingOrder = socket.CizimSirasi;
+            }
+            else
+                eyes.sortingOrder = SortingOrder;
+            lastEyeSocket = socket;
 
             HorrorAudio.Instance?.PlayDistantGrowl();
             yield return FadeSprite(eyes, 0f, 1f, 0.35f);

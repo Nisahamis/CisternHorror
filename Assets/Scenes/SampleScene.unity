@@ -361,6 +361,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d2c4fc177ebe4b941ae6fa47e1245ffb, type: 3}
+--- !u!1 &536234861 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7753892532118629239, guid: d2c4fc177ebe4b941ae6fa47e1245ffb, type: 3}
+  m_PrefabInstance: {fileID: 536234860}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -465,6 +470,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &709627219
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 709627222}
+  - component: {fileID: 709627221}
+  - component: {fileID: 709627220}
+  m_Layer: 0
+  m_Name: Nisa Ekip Baglantisi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &709627220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 709627219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf4d9ca07f4b1741a8f7b3bcf7e8b47, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicEkipSahnesi
+  arayuz: {fileID: 709627221}
+  gecis: {fileID: 0}
+  karakter: {fileID: 0}
+  tuslar: []
+  klavyeProvasi: 0
+--- !u!114 &709627221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 709627219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 876eff65d713fe041853be3cb672079f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicEkipArayuzu
+  acilis: {fileID: 536234861}
+  ayarlarPrefab: {fileID: 5469164454081798969, guid: 7c28cb789bf1851498a2ee7a17c14bd4, type: 3}
+  sonucPrefab: {fileID: 457406021571204306, guid: 090d11b832d6a7343a41c71aedb4b6d1, type: 3}
+  panel: {fileID: 21300000, guid: d40060a33f071ea43ada612ebb8e9618, type: 3}
+  menuArkaPlani: {fileID: 21300000, guid: cdd3c355523f2014da153217d55fe09b, type: 3}
+  sonucArkaPlani: {fileID: 21300000, guid: 3ff2f69a04df34c429beefe4bf4386f1, type: 3}
+  oynanisHazir: 0
+--- !u!4 &709627222
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 709627219}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -472,3 +546,4 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 536234860}
+  - {fileID: 709627222}

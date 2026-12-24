@@ -202,6 +202,9 @@ namespace CisternHorror.KorkuArayuz
             RefreshSoundLabel();
         }
 
+        internal void ToggleSound() => OnSoundClicked();
+        internal void ReturnToMenu() => OnMenuClicked();
+
         void OnMenuClicked()
         {
             SetPaused(false);

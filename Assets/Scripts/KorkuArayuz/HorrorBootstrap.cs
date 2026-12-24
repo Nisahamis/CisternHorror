@@ -1,27 +1,27 @@
+using Sarnic.Gorsel;
 using UnityEngine;
 
 namespace CisternHorror.KorkuArayuz
 {
     /// <summary>
-    /// Oyun başlarken korku/arayüz sistemlerini kendiliğinden kurar.
-    /// Sahneye hiçbir şey eklemek gerekmez; sahne dosyası ekiple çakışmaz.
+    /// Görsel entegrasyonun açıkça eklendiği sahnede ekip sistemlerini kurar.
     /// </summary>
     static class HorrorBootstrap
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Create()
+        internal static void Create(SarnicEkipSahnesi owner, SarnicEkipArayuzu skin, bool previewKeys)
         {
             if (Object.FindAnyObjectByType<HorrorUI>() != null)
                 return;
 
             var root = new GameObject("[KorkuArayuz]");
-            Object.DontDestroyOnLoad(root);
+            root.transform.SetParent(owner.transform, false);
             root.AddComponent<CameraShake>();
             root.AddComponent<HorrorAudio>();
-            root.AddComponent<HorrorUI>();
+            var ui = root.AddComponent<HorrorUI>();
             root.AddComponent<MonsterDirector>();
+            if (skin) skin.Bagla(ui);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            root.AddComponent<HorrorTestKeys>();
+            if (previewKeys) root.AddComponent<HorrorTestKeys>();
 #endif
         }
     }

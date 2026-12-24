@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CisternHorror;
+using CisternHorror.KorkuArayuz;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,7 +19,7 @@ namespace Sarnic.Gorsel
     public static class NisaGorselDogrulama
     {
         const string Anahtar = "NisaGorselDogrulama";
-        static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest", "SampleScene" };
+        static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest", "SampleScene", "NisaEkipTest" };
         static IEnumerator kontroller;
         static int hata;
         static double sonSure;
@@ -61,7 +63,7 @@ namespace Sarnic.Gorsel
             if (!EditorApplication.isPlaying) return;
             if (kontroller == null)
             {
-                kontroller = i switch { 0 => Ortam(), 1 => Parkur(), 2 => Ekranlar(), _ => Acilis() };
+                kontroller = i switch { 0 => Ortam(), 1 => Parkur(), 2 => Ekranlar(), 3 => Acilis(), _ => Ekip() };
                 sonSure = EditorApplication.timeSinceStartup + 90;
                 hata = 0;
                 Application.logMessageReceived += Kayit;
@@ -111,6 +113,7 @@ namespace Sarnic.Gorsel
         static void AdimiBitir()
         {
             Application.logMessageReceived -= Kayit;
+            (kontroller as IDisposable)?.Dispose();
             kontroller = null;
             int i = SessionState.GetInt(Anahtar, -1);
             Debug.Log($"[NISA] {Sahneler[i]} Play Mode Console hata sayısı: {hata}");
@@ -129,9 +132,13 @@ namespace Sarnic.Gorsel
         {
             foreach (var kok in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
                 foreach (var nesne in kok.GetComponentsInChildren<Transform>(true))
+                {
                     if (UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(nesne.gameObject) != 0)
                         throw new InvalidOperationException("Eksik script: " + nesne.name);
-            Debug.Log("[NISA] Eksik script bağlantısı bulunmadı.");
+                    if (PrefabUtility.GetPrefabInstanceStatus(nesne.gameObject) == PrefabInstanceStatus.MissingAsset)
+                        throw new InvalidOperationException("Eksik prefab: " + nesne.name);
+                }
+            Debug.Log("[NISA] Eksik prefab veya script bağlantısı bulunmadı.");
         }
 
         static T Bul<T>() where T : Object => Object.FindAnyObjectByType<T>();
@@ -339,11 +346,100 @@ namespace Sarnic.Gorsel
             yield return null;
             Temel();
             var kamera = Camera.main;
-            var canvas = Bul<Canvas>();
+            var acilis = GameObject.Find("Acilis");
+            var canvas = acilis.GetComponent<Canvas>();
             var arka = canvas.transform.Find("ArkaPlan").GetComponent<Image>();
             Dogrula(arka.sprite.name == "KapakSarnic" && kamera.backgroundColor.b < .1f,
                 "SampleScene açılışı mavi boşluk yerine sarnıç kadrajını gösteriyor.");
             Cek("SampleScene_acilis", kamera, 540, 960, canvas);
+            acilis.transform.Find("GuvenliAlan/Basla").GetComponent<Button>().onClick.Invoke();
+            var ui = Bul<HorrorUI>();
+            var menu = ui.transform.Find("HorrorCanvas/Menu");
+            Dogrula(!acilis.activeSelf && ui && !Bul<HorrorTestKeys>() &&
+                menu.GetComponent<CanvasGroup>().alpha == 1 &&
+                !menu.Find("StartButton").GetComponent<Button>().interactable,
+                "Açılış Zozan menüsüne geçiyor, test tuşları ve bağlı olmayan oynanış kapalı.");
+        }
+
+        static IEnumerator Ekip()
+        {
+            string[] anahtarlar = { "CisternHorror.BestLevel", "CisternHorror.Muted" };
+            var degerler = anahtarlar.Select(k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null).ToArray();
+            float oncekiSes = AudioListener.volume;
+            try
+            {
+                yield return null;
+                Temel();
+                var ui = Bul<HorrorUI>();
+                var korku = Bul<MonsterDirector>();
+                var ses = Bul<HorrorAudio>();
+                var ekip = Bul<SarnicEkipArayuzu>();
+                var kamera = Camera.main;
+                var gecis = Bul<SarnicGorselGecis>();
+                var karakter = Bul<SarnicKarakterGorseli>();
+                Dogrula(ui && korku && ses && ekip && kamera && gecis && karakter && Bul<HorrorTestKeys>(),
+                    "Özgün ekip bileşenleri ve prova sahnesinin görsel referansları bağlı.");
+                var kok = ui.transform.Find("HorrorCanvas");
+                var menu = kok.Find("Menu");
+                menu.Find("Ayarlar").GetComponent<Button>().onClick.Invoke();
+                var ayarlar = ekip.transform.Find("Ayarlar(Clone)");
+                Dogrula(ayarlar.gameObject.activeSelf, "Gotik ayarlar prefab'ı ekip menüsünden açılıyor.");
+                var sesDugmesi = ayarlar.Find("GuvenliAlan/SesAyarlari/Ses").GetComponent<Button>();
+                string etiket = sesDugmesi.GetComponentInChildren<Text>().text;
+                sesDugmesi.onClick.Invoke();
+                Dogrula(etiket != sesDugmesi.GetComponentInChildren<Text>().text, "Mevcut ses aç/kapat düğmesi ayarlara bağlı.");
+                ayarlar.Find("GuvenliAlan/Geri").GetComponent<Button>().onClick.Invoke();
+                menu.Find("StartButton").GetComponent<Button>().onClick.Invoke();
+                var hud = kok.Find("HUD");
+                Dogrula(hud.gameObject.activeSelf && !GameEvents.IsPaused, "Ekip test tuşları sahnede bölümü başlattı.");
+                hud.Find("PauseButton").GetComponent<Button>().onClick.Invoke();
+                Dogrula(GameEvents.IsPaused && Time.timeScale == 0, "Zozan duraklatma akışı bağlı.");
+                kok.Find("Pause/ResumeButton").GetComponent<Button>().onClick.Invoke();
+                Dogrula(!GameEvents.IsPaused && Time.timeScale == 1, "Zozan devam et akışı bağlı.");
+
+                var tus = Bul<MekanikTusGorseli>();
+                GameEvents.RaiseCorrectKeyPressed(tus.transform.position);
+                Dogrula(tus.durum == MekanikTusGorseli.Durum.Basilmis, "Doğru tuş olayından Nisa'nın basma karesi tetiklendi.");
+                kamera.aspect = 9 / 16f;
+                kamera.orthographicSize = 8;
+                var yuvalar = Object.FindObjectsByType<SarnicGozYuvasi>(FindObjectsInactive.Exclude);
+                foreach (var ortam in new[] { SarnicGozYuvasi.Ortam.Su, SarnicGozYuvasi.Ortam.SutunArkasi })
+                {
+                    foreach (var yuva in yuvalar) yuva.enabled = yuva.KonumTuru == ortam;
+                    GameEvents.RaiseWrongKeyPressed(1, tus.transform.position);
+                    yield return null;
+                    var goz = korku.transform.Find("MonsterEyes").GetComponent<SpriteRenderer>();
+                    Dogrula(goz.gameObject.activeSelf && yuvalar.Any(y =>
+                        y.isActiveAndEnabled && Vector3.Distance(y.transform.position, goz.transform.position) < .01f &&
+                        y.CizimSirasi == goz.sortingOrder), "Zozan'ın göz efekti görsel yuvaya yerleşti: " + ortam);
+                }
+                foreach (var yuva in yuvalar) yuva.enabled = true;
+
+                GameEvents.RaiseWaterLevelChanged(1);
+                float an = Time.realtimeSinceStartup + 1.1f;
+                while (Time.realtimeSinceStartup < an) yield return null;
+                Dogrula(gecis.transform.Find("IlkYanlisSis").GetComponent<CanvasGroup>().alpha > .8f &&
+                    GameObject.Find("Yukselen Su Kenari").transform.position.y > 2.9f,
+                    "Ortak olaylardan ilk yanlış bariyeri ve su seviyesi tetiklendi.");
+                GameEvents.RaisePlayerDied(DeathCause.Drowned, karakter.transform.position);
+                an = Time.realtimeSinceStartup + 2.05f;
+                while (Time.realtimeSinceStartup < an) yield return null;
+                Dogrula(karakter.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Olum") &&
+                    kok.Find("Death").GetComponent<CanvasGroup>().alpha > .8f,
+                    "Zozan saldırısı, Fenerci ölüm animasyonu ve ölüm ekranı aynı olaydan çalıştı.");
+                GameEvents.RaiseLevelCompleted(1);
+                var sonuc = ekip.transform.Find("BolumTamamlamaRekor(Clone)");
+                Dogrula(sonuc.gameObject.activeSelf, "Bölüm tamamlanınca gotik sonuç ve rekor ekranı açıldı.");
+                Cek("Ekip_Sonuc", kamera, 540, 960, sonuc.GetComponent<Canvas>());
+            }
+            finally
+            {
+                for (int i = 0; i < anahtarlar.Length; i++)
+                    if (degerler[i].HasValue) PlayerPrefs.SetInt(anahtarlar[i], degerler[i].Value);
+                    else PlayerPrefs.DeleteKey(anahtarlar[i]);
+                PlayerPrefs.Save();
+                AudioListener.volume = oncekiSes;
+            }
         }
 
         static void Cek(string ad, Camera kamera, int genislik, int yukseklik, Canvas ui = null)
