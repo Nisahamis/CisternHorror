@@ -84,6 +84,11 @@ namespace Sarnic.Gorsel
             sonucBolum = alan.Find("Sonuclar/Bolum/BolumDegeri").GetComponent<Text>();
             sonucRekor = alan.Find("Sonuclar/Rekor/RekorDegeri").GetComponent<Text>();
             alan.Find("Sonuclar/Sure").gameObject.SetActive(false);
+            var rekorAlani = (RectTransform)sonucRekor.transform.parent;
+            rekorAlani.anchoredPosition = new Vector2(0, 15);
+            rekorAlani.sizeDelta = new Vector2(730, 98);
+            sonucRekor.fontSize = 51;
+            sonucRekor.resizeTextMaxSize = 51;
             alan.Find("Sonraki").gameObject.SetActive(false);
             alan.Find("AnaMenu").GetComponent<Button>().onClick.AddListener(ui.ReturnToMenu);
 

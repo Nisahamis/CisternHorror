@@ -72,7 +72,11 @@ namespace CisternHorror.KorkuArayuz
             ScheduleGlimpse();
         }
 
-        void OnLevelCompleted(int level) => playing = false;
+        void OnLevelCompleted(int level)
+        {
+            playing = false;
+            HideAll();
+        }
 
         void OnReturnToMenu()
         {

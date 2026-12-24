@@ -13,6 +13,7 @@ namespace CisternHorror.KorkuArayuz
             if (Object.FindAnyObjectByType<HorrorUI>() != null)
                 return;
 
+            HorrorProgress.UsePreviewData(previewKeys);
             var root = new GameObject("[KorkuArayuz]");
             root.transform.SetParent(owner.transform, false);
             root.AddComponent<CameraShake>();

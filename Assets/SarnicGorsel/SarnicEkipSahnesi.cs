@@ -15,6 +15,13 @@ namespace Sarnic.Gorsel
 
         void Awake() => HorrorBootstrap.Create(this, arayuz, klavyeProvasi);
 
+        void OnDestroy()
+        {
+            if (!klavyeProvasi) return;
+            HorrorProgress.UsePreviewData(false);
+            HorrorProgress.ApplyVolume();
+        }
+
         public void GorselleriAta(SarnicGorselGecis yeniGecis, SarnicKarakterGorseli yeniKarakter,
             MekanikTusGorseli[] yeniTuslar)
         {

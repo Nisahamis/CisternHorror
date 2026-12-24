@@ -191,6 +191,7 @@ namespace Sarnic.Gorsel
             yield return null;
             Temel();
             var prova = Bul<NisaParkurProva>();
+            prova.enabled = false;
             prova.StopAllCoroutines();
             var efekt = Bul<SarnicGorselGecis>();
             efekt.Karart(false);
@@ -427,9 +428,13 @@ namespace Sarnic.Gorsel
                 Dogrula(karakter.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Olum") &&
                     kok.Find("Death").GetComponent<CanvasGroup>().alpha > .8f,
                     "Zozan saldırısı, Fenerci ölüm animasyonu ve ölüm ekranı aynı olaydan çalıştı.");
+                GameEvents.RaiseLevelStarted(1);
                 GameEvents.RaiseLevelCompleted(1);
                 var sonuc = ekip.transform.Find("BolumTamamlamaRekor(Clone)");
-                Dogrula(sonuc.gameObject.activeSelf, "Bölüm tamamlanınca gotik sonuç ve rekor ekranı açıldı.");
+                Dogrula(sonuc.gameObject.activeSelf && !korku.transform.Find("Monster").gameObject.activeSelf,
+                    "Bölüm tamamlanınca gotik sonuç ekranı canavar görseli kapanmışken açıldı.");
+                Dogrula(anahtarlar.Select(k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null)
+                    .SequenceEqual(degerler), "Klavye provası gerçek rekor ve ses tercihlerini değiştirmiyor.");
                 Cek("Ekip_Sonuc", kamera, 540, 960, sonuc.GetComponent<Canvas>());
             }
             finally
