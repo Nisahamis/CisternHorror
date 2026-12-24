@@ -26,6 +26,8 @@ namespace Sarnic.Gorsel
         Light2D kaynak;
         float rotaAydinligi = 1;
         float hedefAydinlik = 1;
+        Tema? gosterilenTema;
+        public event System.Action<Tema> TemaDegisti;
         [SerializeField, Range(0, 2)] float rotaGosterimCarpani = 1.24f;
         [SerializeField, Min(.01f)] float gecisSuresi = .45f;
 
@@ -37,10 +39,16 @@ namespace Sarnic.Gorsel
         {
             kaynak = GetComponent<Light2D>();
             rotaAydinligi = hedefAydinlik = 1;
+            gosterilenTema = null;
         }
         void Update()
         {
             if (!kaynak) return;
+            if (gosterilenTema != tema)
+            {
+                gosterilenTema = tema;
+                TemaDegisti?.Invoke(tema);
+            }
             kaynak.color = tema == Tema.Eski ? new Color(.92f,.93f,1) :
                 tema == Tema.Unutulmus ? new Color(.48f,.81f,.64f) : new Color(.5f,.64f,.9f);
             if (Application.IsPlaying(gameObject))

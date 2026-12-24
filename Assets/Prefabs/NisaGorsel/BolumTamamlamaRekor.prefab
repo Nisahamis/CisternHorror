@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8962500360103833357}
   - component: {fileID: 3781557115141831946}
   - component: {fileID: 6116246920083517309}
+  - component: {fileID: 2065305779058523240}
+  - component: {fileID: 4179094887834568812}
   m_Layer: 5
   m_Name: BolumTamamlamaRekor
   m_TagString: Untagged
@@ -104,6 +106,31 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &2065305779058523240
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457406021571204306}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &4179094887834568812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457406021571204306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b2695fecd15f247a02c25b9d28917b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicKatmanBelirme
+  sure: 0.22
 --- !u!1 &1201715285516210767
 GameObject:
   m_ObjectHideFlags: 0
@@ -1067,6 +1094,7 @@ GameObject:
   - component: {fileID: 7037783377184609567}
   - component: {fileID: 242008327371548578}
   - component: {fileID: 1831909055007131019}
+  - component: {fileID: 6079586695413600536}
   m_Layer: 5
   m_Name: AnaMenu
   m_TagString: Untagged
@@ -1176,6 +1204,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6079586695413600536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7722995201498232453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &7770927571899266908
 GameObject:
   m_ObjectHideFlags: 0
@@ -1188,6 +1228,7 @@ GameObject:
   - component: {fileID: 2010471942852679523}
   - component: {fileID: 7516397768235386722}
   - component: {fileID: 8714859114656285379}
+  - component: {fileID: 1368931017396930388}
   m_Layer: 5
   m_Name: Sonraki
   m_TagString: Untagged
@@ -1297,6 +1338,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1368931017396930388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7770927571899266908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &8387318600917808162
 GameObject:
   m_ObjectHideFlags: 0

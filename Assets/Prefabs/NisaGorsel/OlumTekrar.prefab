@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 7288858549305254546}
   - component: {fileID: 5926540205417222531}
   - component: {fileID: 8564949310077964415}
+  - component: {fileID: 8918943163159259065}
   m_Layer: 5
   m_Name: AnaMenu
   m_TagString: Untagged
@@ -236,6 +237,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8918943163159259065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1577665619281508266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &2131817127955847040
 GameObject:
   m_ObjectHideFlags: 0
@@ -560,6 +573,7 @@ GameObject:
   - component: {fileID: 9059136830269018262}
   - component: {fileID: 6140780178873068736}
   - component: {fileID: 3196356720982330365}
+  - component: {fileID: 2895648002912390542}
   m_Layer: 5
   m_Name: Tekrar
   m_TagString: Untagged
@@ -669,6 +683,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2895648002912390542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5620162200072399544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &6228200755931104931
 GameObject:
   m_ObjectHideFlags: 0
@@ -882,6 +908,8 @@ GameObject:
   - component: {fileID: 2628687238869694114}
   - component: {fileID: 285717666287034070}
   - component: {fileID: 6257251923824922150}
+  - component: {fileID: 2990519330796419472}
+  - component: {fileID: 6590111469880362151}
   m_Layer: 5
   m_Name: OlumTekrar
   m_TagString: Untagged
@@ -974,6 +1002,31 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &2990519330796419472
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8343710172274108817}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &6590111469880362151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8343710172274108817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b2695fecd15f247a02c25b9d28917b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicKatmanBelirme
+  sure: 0.22
 --- !u!1 &8947028734586280135
 GameObject:
   m_ObjectHideFlags: 0
