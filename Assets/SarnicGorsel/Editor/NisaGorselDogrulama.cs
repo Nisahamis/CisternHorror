@@ -1,0 +1,358 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Sarnic.Gorsel
+{
+    [InitializeOnLoad]
+    public static class NisaGorselDogrulama
+    {
+        const string Anahtar = "NisaGorselDogrulama";
+        static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest" };
+        static IEnumerator kontroller;
+        static int hata;
+        static double sonSure;
+
+        static NisaGorselDogrulama()
+        {
+            if (SessionState.GetInt(Anahtar, -1) < 0) return;
+            EditorApplication.update += Izle;
+        }
+
+        [MenuItem("Sarnic/Nisa Gorsel Play Mode Dogrulamasi")]
+        public static void Calistir()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            SessionState.SetBool(Anahtar + "hata", false);
+            SessionState.SetInt(Anahtar, 0);
+            SessionState.SetBool(Anahtar + "bitti", false);
+            Directory.CreateDirectory("Logs/NisaGorsel");
+            EditorApplication.update -= Izle;
+            EditorApplication.update += Izle;
+            SahneyeGir(0);
+        }
+
+        static void SahneyeGir(int i)
+        {
+            Debug.Log("[NISA] Play Mode başlatılıyor: " + Sahneler[i]);
+            EditorSceneManager.OpenScene(NisaGorselKurulum.SahneYolu + Sahneler[i] + ".unity");
+            EditorApplication.EnterPlaymode();
+        }
+
+        static void Izle()
+        {
+            int i = SessionState.GetInt(Anahtar, -1);
+            if (i < 0) return;
+            if (SessionState.GetBool(Anahtar + "bitti", false))
+            {
+                if (!EditorApplication.isPlayingOrWillChangePlaymode) Siradaki(i + 1);
+                return;
+            }
+            if (!EditorApplication.isPlaying) return;
+            if (kontroller == null)
+            {
+                kontroller = i == 0 ? Ortam() : i == 1 ? Parkur() : Ekranlar();
+                sonSure = EditorApplication.timeSinceStartup + 90;
+                hata = 0;
+                Application.logMessageReceived += Kayit;
+                Debug.Log("[NISA] Play Mode etkin: " + Sahneler[i]);
+            }
+            if (EditorApplication.isPaused) EditorApplication.isPaused = false;
+            EditorApplication.QueuePlayerLoopUpdate();
+            Adim();
+        }
+
+        static void Siradaki(int i)
+        {
+            if (i < Sahneler.Length)
+            {
+                SessionState.SetInt(Anahtar, i);
+                SessionState.SetBool(Anahtar + "bitti", false);
+                SahneyeGir(i);
+                return;
+            }
+            bool basarisiz = SessionState.GetBool(Anahtar + "hata", false);
+            SessionState.EraseInt(Anahtar);
+            EditorApplication.update -= Izle;
+            Debug.Log(basarisiz ? "[NISA] SONUÇ: BAŞARISIZ" : "[NISA] SONUÇ: BAŞARILI");
+            if (Application.isBatchMode) EditorApplication.Exit(basarisiz ? 1 : 0);
+        }
+
+        static void Kayit(string mesaj, string stack, LogType tip)
+        {
+            if (tip is LogType.Error or LogType.Exception or LogType.Assert) hata++;
+        }
+
+        static void Adim()
+        {
+            try
+            {
+                if (EditorApplication.timeSinceStartup > sonSure)
+                    throw new TimeoutException("[NISA] Play Mode doğrulaması zaman aşımına uğradı.");
+                if (kontroller.MoveNext()) return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            AdimiBitir();
+        }
+
+        static void AdimiBitir()
+        {
+            Application.logMessageReceived -= Kayit;
+            kontroller = null;
+            int i = SessionState.GetInt(Anahtar, -1);
+            Debug.Log($"[NISA] {Sahneler[i]} Play Mode Console hata sayısı: {hata}");
+            if (hata > 0) SessionState.SetBool(Anahtar + "hata", true);
+            SessionState.SetBool(Anahtar + "bitti", true);
+            EditorApplication.ExitPlaymode();
+        }
+
+        static void Dogrula(bool sonuc, string ad)
+        {
+            if (!sonuc) throw new InvalidOperationException("[NISA] " + ad);
+            Debug.Log("[NISA] " + ad);
+        }
+
+        static void Temel()
+        {
+            foreach (var kok in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (var nesne in kok.GetComponentsInChildren<Transform>(true))
+                    if (UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(nesne.gameObject) != 0)
+                        throw new InvalidOperationException("Eksik script: " + nesne.name);
+            Debug.Log("[NISA] Eksik script bağlantısı bulunmadı.");
+        }
+
+        static T Bul<T>() where T : Object => Object.FindAnyObjectByType<T>();
+
+        static IEnumerator Ortam()
+        {
+            yield return null;
+            Temel();
+            var ortam = Bul<SarnicAtmosfer>();
+            var kamera = Bul<ParkurKadrajTesti>();
+            Dogrula(ortam && kamera, "Mevcut atmosfer ve kamera turu bağlı.");
+            var pixel = kamera.GetComponent<PixelPerfectCamera>();
+            Dogrula(pixel && pixel.assetsPPU == 32 && pixel.refResolutionX == 288 &&
+                    pixel.refResolutionY == 512, "Mevcut kamera 32 PPU / 288×512.");
+            kamera.otomatik = false;
+            foreach (SarnicAtmosfer.Tema tema in Enum.GetValues(typeof(SarnicAtmosfer.Tema)))
+            {
+                ortam.TemaSec(tema);
+                float son = Time.realtimeSinceStartup + .28f;
+                while (Time.realtimeSinceStartup < son) yield return null;
+                var isik = ortam.GetComponent<Light2D>();
+                Dogrula(ortam.tema == tema && Mathf.Approximately(isik.intensity, tema == SarnicAtmosfer.Tema.Lanetli ? .42f : .77f),
+                    "OrtamTest atmosferi: " + tema);
+                Cek("OrtamTest_" + tema, kamera.GetComponent<Camera>(), 576, 1024);
+            }
+            foreach (float p in new[] { .30f, .68f, 1f })
+            {
+                kamera.ilerleme = p;
+                float son = Time.realtimeSinceStartup + .15f;
+                while (Time.realtimeSinceStartup < son) yield return null;
+                Kadraj(kamera);
+                Cek("OrtamTest_kadraj_" + Mathf.RoundToInt(p * 100), kamera.GetComponent<Camera>(), 576, 1024);
+            }
+        }
+
+        static void Kadraj(ParkurKadrajTesti kamera)
+        {
+            Vector2 konum = kamera.transform.position;
+            Vector2 hedef = kamera.hedef.position;
+            Dogrula(Vector2.Distance(konum, hedef) < .024f, "Kamera hedefi izliyor ve piksel ızgarasına oturuyor.");
+        }
+
+        static IEnumerator Parkur()
+        {
+            yield return null;
+            Temel();
+            var prova = Bul<NisaParkurProva>();
+            prova.StopAllCoroutines();
+            var efekt = Bul<SarnicGorselGecis>();
+            efekt.Karart(false);
+            var kamera = Bul<ParkurKadrajTesti>();
+            kamera.otomatik = false;
+            var moduller = GameObject.Find("Moduler Parkur").GetComponentsInChildren<SarnicModul>();
+            Dogrula(moduller.Length == 8, "Sekiz modül: düz, sağ ve sol dönüş.");
+            var suKarolari = new HashSet<Vector2Int>();
+            foreach (var modul in moduller)
+                foreach (var suKarosu in modul.SuKarolari())
+                {
+                    Vector3 p = suKarosu.transform.position * 2;
+                    if (!suKarolari.Add(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y))) ||
+                        Quaternion.Angle(suKarosu.transform.rotation, Quaternion.identity) > .01f)
+                        throw new InvalidOperationException("Su karosu çakışması veya desen yönü: " + suKarosu.name);
+                }
+            Dogrula(suKarolari.Count == 462, "462 su karosu, çakışma yok ve desen yönleri aynı.");
+            Dogrula(moduller.SelectMany(m => m.SuDalgalari()).All(d =>
+                Quaternion.Angle(d.transform.rotation, Quaternion.identity) < .01f),
+                "Mevcut dalga karelerinin yönü tüm modüllerde aynı.");
+            for (int i = 1; i < moduller.Length; i++)
+            {
+                var onceki = moduller[i - 1];
+                var sonraki = moduller[i];
+                Dogrula(Vector3.Distance(onceki.cikis.position, sonraki.giris.position) < .001f &&
+                        Vector3.Dot(onceki.cikis.up, sonraki.giris.up) > .999f &&
+                        onceki.suGenisligi == sonraki.suGenisligi,
+                    $"Birleşim {i}: {onceki.name} → {sonraki.name}, eksen / genişlik / konum.");
+                var nokta = onceki.cikis;
+                for (int x = -3; x <= 3; x++)
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        Vector3 p = (nokta.position + nokta.right * x + nokta.up * y * .5f) * 2;
+                        if (!suKarolari.Contains(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y))))
+                            throw new InvalidOperationException("Birleşimde eksik su karosu: " + i);
+                    }
+                kamera.ilerleme = ParkurOrani(kamera, nokta.position);
+                float son = Time.realtimeSinceStartup + .12f;
+                while (Time.realtimeSinceStartup < son) yield return null;
+                Cek("Birlesim_" + i, kamera.GetComponent<Camera>(), 576, 1024);
+            }
+
+            var cikis = Bul<SarnicCikisKadraj>().transform;
+            var kapi = cikis.Find("GotikCikis").gameObject;
+            var yansima = cikis.Find("KapiYansimasi").gameObject;
+            for (int i = 0; i < 5; i++)
+            {
+                kamera.ilerleme = new[] { .03f, .31f, .49f, .65f, .98f }[i];
+                float son = Time.realtimeSinceStartup + .18f;
+                while (Time.realtimeSinceStartup < son) yield return null;
+                Kadraj(kamera);
+                Dogrula(kapi.activeSelf == (i == 4) && yansima.activeSelf == kapi.activeSelf,
+                    "Kapı ve yansıma görünürlüğü, kadraj " + i);
+                Cek("Parkur_" + i, kamera.GetComponent<Camera>(), 576, 1024);
+            }
+
+            kamera.ilerleme = .04f;
+            var ortam = Bul<SarnicAtmosfer>();
+            var isik = ortam.GetComponent<Light2D>();
+            var ilkIsik = ortam.aydinlik * .77f;
+            var tuslar = Object.FindObjectsByType<MekanikTusGorseli>(FindObjectsInactive.Exclude);
+            Dogrula(tuslar.Length == 5 && tuslar.All(t => t.normal && t.basilmis && t.suyaBatma),
+                "İkili ve üçlü dizilim, beş renk ve üç durum bağlı.");
+            efekt.RotaGoster(tuslar);
+            float parla = Time.realtimeSinceStartup + .22f;
+            while (Time.realtimeSinceStartup < parla) yield return null;
+            var renkBlogu = new MaterialPropertyBlock();
+            tuslar[0].GetComponent<SpriteRenderer>().GetPropertyBlock(renkBlogu);
+            Dogrula(renkBlogu.HasColor(Shader.PropertyToID("_Color")) && isik.intensity > ilkIsik,
+                "İlk tuş parlıyor ve rota aydınlatması geçiş yapıyor.");
+            Cek("Efekt_Rota", kamera.GetComponent<Camera>(), 576, 1024);
+            float rotaSon = Time.realtimeSinceStartup + 3.6f;
+            while (efekt.RotaGosteriliyor && Time.realtimeSinceStartup < rotaSon) yield return null;
+            Dogrula(!efekt.RotaGosteriliyor, "Sıralı rota gösterimi tamamlandı.");
+            tuslar[0].Bas();
+            Dogrula(tuslar[0].GetComponent<SpriteRenderer>().sprite == tuslar[0].basilmis, "Tuş basma karesi.");
+            tuslar[0].Batir();
+            efekt.IlkYanlis();
+            efekt.SuSeviyesi(1);
+            float bekle = Time.realtimeSinceStartup + 1.2f;
+            while (Time.realtimeSinceStartup < bekle) yield return null;
+            Dogrula(tuslar[0].GetComponent<SpriteRenderer>().sprite == tuslar[0].suyaBatma &&
+                efekt.transform.Find("IlkYanlisSis").GetComponent<CanvasGroup>().alpha > .8f &&
+                GameObject.Find("Yukselen Su Kenari").transform.position.y > 2.9f,
+                "Tuş batma, ilk yanlış sisi ve su yükselmesi.");
+            Cek("Efekt_IlkYanlis", kamera.GetComponent<Camera>(), 576, 1024, efekt.GetComponent<Canvas>());
+            efekt.Karart(true);
+            bekle = Time.realtimeSinceStartup + .8f;
+            while (Time.realtimeSinceStartup < bekle) yield return null;
+            Dogrula(efekt.KararmaTamamlandi && efekt.transform.Find("Kararma").GetComponent<CanvasGroup>().alpha == 1,
+                "Bölüm geçişinde tam kararma.");
+            Cek("Efekt_Kararma", kamera.GetComponent<Camera>(), 576, 1024, efekt.GetComponent<Canvas>());
+            efekt.BolumGorselleriniSifirla();
+            efekt.Karart(false);
+            var karakter = Bul<SarnicKarakterGorseli>();
+            var animator = karakter.GetComponent<Animator>();
+            foreach (SarnicKarakterGorseli.Poz poz in Enum.GetValues(typeof(SarnicKarakterGorseli.Poz)))
+            {
+                karakter.Goster(poz, true);
+                float son = Time.realtimeSinceStartup + .16f;
+                while (Time.realtimeSinceStartup < son) yield return null;
+                Dogrula(animator.GetCurrentAnimatorStateInfo(0).IsName(poz.ToString()) &&
+                    karakter.GetComponentInChildren<SpriteRenderer>().sprite.name.StartsWith(poz.ToString()),
+                    "Karakter durumu: " + poz);
+            }
+        }
+
+        static float ParkurOrani(ParkurKadrajTesti kamera, Vector3 konum)
+        {
+            float toplam = 0;
+            float aday = 0;
+            for (int i = 1; i < kamera.noktalar.Length; i++)
+            {
+                toplam += Vector3.Distance(kamera.noktalar[i - 1].position, kamera.noktalar[i].position);
+                if (Vector3.Distance(kamera.noktalar[i].position, konum) < .01f) aday = toplam;
+            }
+            return toplam > 0 ? aday / toplam : 0;
+        }
+
+        static IEnumerator Ekranlar()
+        {
+            yield return null;
+            Temel();
+            var prova = Bul<NisaEkranProva>();
+            var kamera = Bul<Camera>();
+            for (int i = 0; i < NisaGorselKurulum.Ekranlar.Length; i++)
+            {
+                prova.Goster(i);
+                yield return null;
+                var canvas = Bul<Canvas>();
+                Dogrula(canvas.name == NisaGorselKurulum.Ekranlar[i] && canvas.GetComponent<CanvasScaler>() &&
+                    canvas.GetComponentsInChildren<Selectable>().Length > 0,
+                    "UI prefab örneği: " + NisaGorselKurulum.Ekranlar[i]);
+                foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1200, 1600) })
+                    Cek(canvas.name + "_" + boyut.x + "x" + boyut.y, kamera, boyut.x / 2, boyut.y / 2, canvas);
+            }
+        }
+
+        static void Cek(string ad, Camera kamera, int genislik, int yukseklik, Canvas ui = null)
+        {
+            var hedef = RenderTexture.GetTemporary(genislik, yukseklik, 24);
+            var onceki = RenderTexture.active;
+            var eskiHedef = kamera.targetTexture;
+            Texture2D kare = null;
+            try
+            {
+                if (ui)
+                {
+                    kamera.targetTexture = hedef;
+                    ui.renderMode = RenderMode.ScreenSpaceCamera;
+                    ui.worldCamera = kamera;
+                    Canvas.ForceUpdateCanvases();
+                }
+                var istek = new UniversalRenderPipeline.SingleCameraRequest { destination = hedef };
+                if (!RenderPipeline.SupportsRenderRequest(kamera, istek))
+                    throw new InvalidOperationException("URP ekran çıktısı desteklenmiyor.");
+                RenderPipeline.SubmitRenderRequest(kamera, istek);
+                RenderTexture.active = hedef;
+                kare = new Texture2D(genislik, yukseklik, TextureFormat.RGB24, false);
+                kare.ReadPixels(new Rect(0, 0, genislik, yukseklik), 0, 0);
+                File.WriteAllBytes("Logs/NisaGorsel/" + ad + ".png", kare.EncodeToPNG());
+            }
+            finally
+            {
+                if (ui)
+                {
+                    ui.renderMode = RenderMode.ScreenSpaceOverlay;
+                    ui.worldCamera = null;
+                }
+                kamera.targetTexture = eskiHedef;
+                RenderTexture.active = onceki;
+                RenderTexture.ReleaseTemporary(hedef);
+                if (kare) Object.Destroy(kare);
+            }
+        }
+    }
+}

@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: NisaVekil
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 0
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 1024
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 0
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 0
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 102900000, guid: b54c710674667b34792fb017a028ab89, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - d7c34020f58aa8149bc6ca7df1029558: 21300000
+    - 1bbe6f70f6f5db541bba079ac8cce053: 21300000
+    - 0379e4b015baac9438e72672d09866a1: 21300000
+    - 6e9617f098b92054084f9c727d7b1954: 21300000
+    - 739462218f74f844cab6767b530a9c55: 21300000
+    - ac4bee81b8e433245afc349b26820601: 21300000
+    - fc219fd1ffd4a694a8d5cde4801e8d35: 21300000
+    - d40060a33f071ea43ada612ebb8e9618: 21300000
+    - 2e0f78b36f38b824489f7154e50106e9: 21300000
+    - 0a05e9c3e4a09bb48b53280fe53a8c62: 21300000
+    - 5b65a3444f1b53c4681635bf27223cf0: 21300000
+    - 96597bc4f8d05ce45a5d2a668f66b515: 21300000
+    - cdd3c355523f2014da153217d55fe09b: 21300000
+    - 7db400750577e944cba0fb05e179c76f: 21300000
+    - 0e5dc7753e949554daa7373617a01940: 21300000
+    - b14cacb60202a514e8630bccbd4e7da5: 21300000
+    - 1cdb96f62d1bea741a060308a2143fab: 21300000
+    - d621c5174fcfb5a49baeca239a962983: 21300000
+    - f994cd77d3b9a434895993c337210970: 21300000
+    - 79d710182886f1145b310cfe9f639ab7: 21300000
+    - 338c7f48f2ccf6c4cadc2c5df67a30a2: 21300000
+    - 6527b268132a51540889eb52ba59c133: 21300000
+    - 2977a7595439b4a4db4460afc587edf0: 21300000
+    - fe0fc3d9874e41541acadadf4ba31b51: 21300000
+    - 49156b2af8bea824cbc4b1e03797ec7a: 21300000
+    - 3ff2f69a04df34c429beefe4bf4386f1: 21300000
+    - f962075b1b7a90d42856ace7c17d1f1e: 21300000
+    - 79c7d7eb5584a534f8fd9ed23cb30ce1: 21300000
+    - beeea43c1bc5d4a43a2762ef0c21a186: 21300000
+    - 50d90b7d5ee3a1b468ae71f9fd44365e: 21300000
+    - 19d7c48ddaf93d948aa17802076407e2: 21300000
+    - 5554ff8dbd8413f46842a7ecd18aa1de: 21300000
+    - d9e268adafda525488351fd9f3e47e02: 21300000
+    - f5a7f8ed9f2fd46448b60eff68c164bb: 21300000
+    - bc0fda0f6f431d541b0fe2aeb0f4c191: 21300000
+    - e500c27fc650bbb419f19361125849bc: 21300000
+    - 3df716ef3f5788440ac352880f2bbc6c: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_RenderDataMap: {}
+  m_Tag: NisaVekil
+  m_IsVariant: 0
+  m_Guid: f3b2e64aea8884c40a610daf9e84054f
