@@ -24,6 +24,7 @@ namespace Sarnic.Gorsel
         Coroutine rota;
         float hedefKararma, hedefSis, hedefSu, su;
         bool sisGosterildi;
+        public event System.Action<Transform> RotaOdagiDegisti;
 
         void Awake()
         {
@@ -58,6 +59,7 @@ namespace Sarnic.Gorsel
             if (parlayan) parlayan.Parlat(0);
             parlayan = null;
             if (atmosfer) atmosfer.RotaGosterimi(false);
+            RotaOdagiDegisti?.Invoke(null);
         }
 
         public void Karart(bool kapat) => hedefKararma = kapat ? 1 : 0;
@@ -103,6 +105,7 @@ namespace Sarnic.Gorsel
             {
                 if (!tus) continue;
                 parlayan = tus;
+                RotaOdagiDegisti?.Invoke(tus.transform);
                 for (float t = 0; t < tusParlamaSuresi && parlayan; t += Time.unscaledDeltaTime)
                 {
                     parlayan.Parlat(Mathf.Sin(Mathf.PI * t / tusParlamaSuresi));
@@ -114,6 +117,7 @@ namespace Sarnic.Gorsel
             }
             rota = null;
             if (atmosfer) atmosfer.RotaGosterimi(false);
+            RotaOdagiDegisti?.Invoke(null);
         }
 
         void OnDisable() => RotayiDurdur();

@@ -17,7 +17,7 @@ namespace Sarnic.Gorsel
     public static class NisaGorselDogrulama
     {
         const string Anahtar = "NisaGorselDogrulama";
-        static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest" };
+        static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest", "SampleScene" };
         static IEnumerator kontroller;
         static int hata;
         static double sonSure;
@@ -61,7 +61,7 @@ namespace Sarnic.Gorsel
             if (!EditorApplication.isPlaying) return;
             if (kontroller == null)
             {
-                kontroller = i == 0 ? Ortam() : i == 1 ? Parkur() : Ekranlar();
+                kontroller = i switch { 0 => Ortam(), 1 => Parkur(), 2 => Ekranlar(), _ => Acilis() };
                 sonSure = EditorApplication.timeSinceStartup + 90;
                 hata = 0;
                 Application.logMessageReceived += Kayit;
@@ -170,8 +170,13 @@ namespace Sarnic.Gorsel
         static void Kadraj(ParkurKadrajTesti kamera)
         {
             Vector2 konum = kamera.transform.position;
-            Vector2 hedef = kamera.hedef.position;
-            Dogrula(Vector2.Distance(konum, hedef) < .024f, "Kamera hedefi izliyor ve piksel ızgarasına oturuyor.");
+            Vector2 hesaplanan = kamera.KadrajKonumu();
+            Vector2 oyuncu = (Vector2)kamera.hedef.position - konum;
+            var pixel = kamera.GetComponent<PixelPerfectCamera>();
+            Vector2 yarim = new Vector2(pixel.refResolutionX, pixel.refResolutionY) / (2f * pixel.assetsPPU);
+            Dogrula(Vector2.Distance(konum, hesaplanan) < .024f &&
+                Mathf.Abs(oyuncu.x) < yarim.x && Mathf.Abs(oyuncu.y) < yarim.y,
+                "Kamera piksel ızgarasında ve takip hedefi görünür.");
         }
 
         static IEnumerator Parkur()
@@ -184,6 +189,11 @@ namespace Sarnic.Gorsel
             efekt.Karart(false);
             var kamera = Bul<ParkurKadrajTesti>();
             kamera.otomatik = false;
+            kamera.ilerleme = 0;
+            yield return null;
+            yield return null;
+            Dogrula(kamera.transform.position.y - kamera.hedef.position.y > 5f,
+                "Başlangıç kadrajı gereksiz alt boşluğu sınırlıyor.");
             var moduller = GameObject.Find("Moduler Parkur").GetComponentsInChildren<SarnicModul>();
             Dogrula(moduller.Length == 8, "Sekiz modül: düz, sağ ve sol dönüş.");
             var suKarolari = new HashSet<Vector2Int>();
@@ -234,6 +244,12 @@ namespace Sarnic.Gorsel
                     "Kapı ve yansıma görünürlüğü, kadraj " + i);
                 Cek("Parkur_" + i, kamera.GetComponent<Camera>(), 576, 1024);
             }
+            Dogrula(kamera.hedef.position.y - kamera.transform.position.y > 5f,
+                "Çıkış kadrajı gereksiz üst boşluğu sınırlıyor.");
+            var yuvalar = Object.FindObjectsByType<SarnicGozYuvasi>(FindObjectsInactive.Exclude);
+            Dogrula(yuvalar.Count(y => y.KonumTuru == SarnicGozYuvasi.Ortam.Su && y.CizimSirasi == 1) == 2 &&
+                yuvalar.Count(y => y.KonumTuru == SarnicGozYuvasi.Ortam.SutunArkasi && y.CizimSirasi == 5) == 1,
+                "Su ve sütun arkası göz yuvaları doğru çizim sıralarında.");
 
             kamera.ilerleme = .04f;
             var ortam = Bul<SarnicAtmosfer>();
@@ -274,6 +290,7 @@ namespace Sarnic.Gorsel
             efekt.BolumGorselleriniSifirla();
             efekt.Karart(false);
             var karakter = Bul<SarnicKarakterGorseli>();
+            Dogrula(karakter.transform.lossyScale.x > 1.2f, "Fenerci portre kadrajında büyütüldü.");
             var animator = karakter.GetComponent<Animator>();
             foreach (SarnicKarakterGorseli.Poz poz in Enum.GetValues(typeof(SarnicKarakterGorseli.Poz)))
             {
@@ -312,9 +329,21 @@ namespace Sarnic.Gorsel
                 Dogrula(canvas.name == NisaGorselKurulum.Ekranlar[i] && canvas.GetComponent<CanvasScaler>() &&
                     canvas.GetComponentsInChildren<Selectable>().Length > 0,
                     "UI prefab örneği: " + NisaGorselKurulum.Ekranlar[i]);
-                foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1200, 1600) })
+                foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1440, 2960), new Vector2Int(1200, 1600) })
                     Cek(canvas.name + "_" + boyut.x + "x" + boyut.y, kamera, boyut.x / 2, boyut.y / 2, canvas);
             }
+        }
+
+        static IEnumerator Acilis()
+        {
+            yield return null;
+            Temel();
+            var kamera = Camera.main;
+            var canvas = Bul<Canvas>();
+            var arka = canvas.transform.Find("ArkaPlan").GetComponent<Image>();
+            Dogrula(arka.sprite.name == "KapakSarnic" && kamera.backgroundColor.b < .1f,
+                "SampleScene açılışı mavi boşluk yerine sarnıç kadrajını gösteriyor.");
+            Cek("SampleScene_acilis", kamera, 540, 960, canvas);
         }
 
         static void Cek(string ad, Camera kamera, int genislik, int yukseklik, Canvas ui = null)

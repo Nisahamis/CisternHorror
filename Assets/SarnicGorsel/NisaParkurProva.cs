@@ -12,6 +12,18 @@ namespace Sarnic.Gorsel
         [SerializeField] MekanikTusGorseli[] tuslar;
         [SerializeField] bool otomatikProva = true;
 
+        void OnEnable()
+        {
+            if (gecis && kamera) gecis.RotaOdagiDegisti += kamera.RotaOdagiAta;
+        }
+
+        void OnDisable()
+        {
+            if (!gecis || !kamera) return;
+            gecis.RotaOdagiDegisti -= kamera.RotaOdagiAta;
+            kamera.RotaOdagiAta(null);
+        }
+
         IEnumerator Start()
         {
             if (!otomatikProva) yield break;

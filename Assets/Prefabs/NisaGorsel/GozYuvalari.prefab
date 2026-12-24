@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4927401074009568465}
+  - component: {fileID: 2124680972786441298}
   m_Layer: 0
   m_Name: SuSag_Sira1
   m_TagString: Untagged
@@ -31,6 +32,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 201883955562847418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2124680972786441298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 547833117217519431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19986bbca500be948b17aeb7cb878918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicGozYuvasi
+  ortam: 0
+  olcek: 0.84
 --- !u!1 &5244386634521930622
 GameObject:
   m_ObjectHideFlags: 0
@@ -40,6 +55,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4916088934779709863}
+  - component: {fileID: 7556444425212214419}
   m_Layer: 0
   m_Name: SuSol_Sira1
   m_TagString: Untagged
@@ -62,6 +78,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 201883955562847418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7556444425212214419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5244386634521930622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19986bbca500be948b17aeb7cb878918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicGozYuvasi
+  ortam: 0
+  olcek: 0.84
 --- !u!1 &5702370790673836393
 GameObject:
   m_ObjectHideFlags: 0
@@ -71,6 +101,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4804441173841688626}
+  - component: {fileID: 8375820908414200589}
   m_Layer: 0
   m_Name: SutunArkasi_Sira5
   m_TagString: Untagged
@@ -93,6 +124,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 201883955562847418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8375820908414200589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5702370790673836393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19986bbca500be948b17aeb7cb878918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicGozYuvasi
+  ortam: 1
+  olcek: 0.66
 --- !u!1 &6014910715670991838
 GameObject:
   m_ObjectHideFlags: 0

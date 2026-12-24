@@ -13,9 +13,14 @@ namespace Sarnic.Gorsel
         [Min(0)] public float ilkBekleme = 1.5f;
         [Range(0, 1)] public float ilerleme;
         public bool otomatik = true;
+        [Min(0)] public float ilkKadrajPayi;
+        [Min(0)] public float sonKadrajPayi;
 
         Vector3 baslangic;
         float uzunluk, bekleme;
+        Transform rotaOdagi;
+
+        public void RotaOdagiAta(Transform odak) => rotaOdagi = odak;
 
         void OnEnable()
         {
@@ -37,24 +42,39 @@ namespace Sarnic.Gorsel
             if (otomatik && bekleme <= 0)
                 ilerleme = Mathf.Clamp01(ilerleme + hiz * Time.unscaledDeltaTime / uzunluk);
 
-            float kalan = ilerleme * uzunluk;
+            hedef.position = RotaKonumu(ilerleme * uzunluk);
+            transform.position = KadrajKonumu();
+        }
+
+        Vector3 RotaKonumu(float kalan)
+        {
             for (int i = 1; i < noktalar.Length; i++)
             {
                 Vector3 a = noktalar[i - 1].position;
                 Vector3 b = noktalar[i].position;
                 float mesafe = Vector3.Distance(a, b);
                 if (kalan <= mesafe || i == noktalar.Length - 1)
-                {
-                    hedef.position = Vector3.MoveTowards(a, b, kalan);
-                    break;
-                }
+                    return Vector3.MoveTowards(a, b, kalan);
                 kalan -= mesafe;
             }
-            Vector3 konum = hedef.position;
+            return hedef.position;
+        }
+
+        public Vector3 KadrajKonumu()
+        {
+            float mesafe = ilerleme * uzunluk;
+            float ilk = Mathf.Min(ilkKadrajPayi, uzunluk * .5f);
+            float son = Mathf.Max(uzunluk - sonKadrajPayi, uzunluk * .5f);
+            Vector3 konum = RotaKonumu(Mathf.Clamp(mesafe, ilk, son));
+            if (rotaOdagi)
+            {
+                // Yatay odak iki/üç tuşluk sırayı gösterirken uç kadraj payı korunur.
+                konum.x = rotaOdagi.position.x;
+            }
             konum.z = baslangic.z;
             konum.x = Mathf.Round(konum.x * 32) / 32;
             konum.y = Mathf.Round(konum.y * 32) / 32;
-            transform.position = konum;
+            return konum;
         }
 
         void OnDisable()
