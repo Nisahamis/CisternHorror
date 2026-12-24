@@ -7,7 +7,7 @@ namespace Sarnic.Gorsel
     {
         internal static readonly string[] Ekranlar =
         {
-            "Acilis", "AnaMenu", "Ayarlar", "OyunHUD", "Duraklatma", "OlumTekrar", "BolumTamamlamaRekor"
+            "Acilis", "AnaMenu", "Ayarlar", "OyunHUD", "Duraklatma", "OlumTekrar", "BolumTamamlamaRekor", "NasilOynanir"
         };
         static readonly Color Fildisi = new(.95f, .89f, .78f);
         static readonly Color Soluk = new(.71f, .68f, .71f);

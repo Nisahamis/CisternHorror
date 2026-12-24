@@ -867,6 +867,7 @@ GameObject:
   - component: {fileID: 3310972749387307973}
   - component: {fileID: 8632038567246528772}
   - component: {fileID: 1331508298206556807}
+  - component: {fileID: 6799644135692893999}
   m_Layer: 5
   m_Name: Geri
   m_TagString: Untagged
@@ -976,6 +977,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6799644135692893999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4807825831810418448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 222e0d582411a8b4aab96e6b36c587fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicDokunus
 --- !u!1 &5384975010368959648
 GameObject:
   m_ObjectHideFlags: 0
@@ -1067,6 +1080,8 @@ GameObject:
   - component: {fileID: 7164030569334045799}
   - component: {fileID: 8177520005071327781}
   - component: {fileID: 8882981101434743284}
+  - component: {fileID: 7847056528674313072}
+  - component: {fileID: 6910357062924836825}
   m_Layer: 5
   m_Name: Ayarlar
   m_TagString: Untagged
@@ -1159,6 +1174,31 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &7847056528674313072
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5469164454081798969}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &6910357062924836825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5469164454081798969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b2695fecd15f247a02c25b9d28917b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicKatmanBelirme
+  sure: 0.22
 --- !u!1 &5639489321924939022
 GameObject:
   m_ObjectHideFlags: 0

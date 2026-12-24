@@ -520,6 +520,8 @@ MonoBehaviour:
   acilis: {fileID: 536234861}
   ayarlarPrefab: {fileID: 5469164454081798969, guid: 7c28cb789bf1851498a2ee7a17c14bd4, type: 3}
   sonucPrefab: {fileID: 457406021571204306, guid: 090d11b832d6a7343a41c71aedb4b6d1, type: 3}
+  nasilPrefab: {fileID: 7382223440259415258, guid: 5f62af277339bac40ae97aea21cc963a, type: 3}
+  logo: {fileID: 21300000, guid: e593e17058f5b274097644560d2e7c07, type: 3}
   panel: {fileID: 21300000, guid: d40060a33f071ea43ada612ebb8e9618, type: 3}
   menuArkaPlani: {fileID: 21300000, guid: cdd3c355523f2014da153217d55fe09b, type: 3}
   sonucArkaPlani: {fileID: 21300000, guid: 3ff2f69a04df34c429beefe4bf4386f1, type: 3}
