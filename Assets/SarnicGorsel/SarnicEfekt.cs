@@ -38,8 +38,10 @@ namespace Sarnic.Gorsel
             bool oynuyor = Application.IsPlaying(gameObject);
             if (oynuyor) zaman += Time.deltaTime * (atmosfer ? atmosfer.hiz : 1);
             float t = zaman + faz;
-            float titre = 1 + (atmosfer ? atmosfer.titresim : .07f) *
-                (.65f * Mathf.Sin(t*8) + .35f * Mathf.Sin(t*19));
+            float titre = kaynak || tur == Tur.Hale
+                ? 1 + (atmosfer ? atmosfer.titresim : .07f) *
+                    (.65f * Mathf.Sin(t*8) + .35f * Mathf.Sin(t*19))
+                : 1;
             Color renk = atmosfer ? atmosfer.Isik : new Color(1,.66f,.31f);
             if (kaynak)
             {
