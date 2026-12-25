@@ -1,0 +1,6 @@
+{
+    "name": "Sarnic.Gameplay",
+    "rootNamespace": "Sarnic",
+    "references": ["Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}
