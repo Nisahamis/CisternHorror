@@ -52,13 +52,13 @@ namespace Sarnic
         {
             name = "Orta", threeTileChance = 0f, minTurns = 1, maxTurns = 1,
             previewSecondsPerRow = 0.75f, flashSeconds = 0.6f, waterSecondsPerRow = 2.4f,
-            waterStart = 0.05f, darkZoneChance = 0f, scareIntensity = 0.6f
+            waterStart = 0f, darkZoneChance = 0f, scareIntensity = 0.6f
         };
         public DifficultyTier hard = new DifficultyTier
         {
             name = "Zor", threeTileChance = 0.35f, minTurns = 2, maxTurns = 3,
             previewSecondsPerRow = 0.55f, flashSeconds = 0.35f, waterSecondsPerRow = 1.8f,
-            waterStart = 0.1f, darkZoneChance = 0.35f, scareIntensity = 1f
+            waterStart = 0f, darkZoneChance = 0.35f, scareIntensity = 1f
         };
 
         [Header("Satır sayısı tavana ulaştıktan sonra")]
