@@ -1,12 +1,12 @@
 # Sarnıç · Gerçek oyun entegrasyonu
 
-**Başlangıç sahnesi** `Assets/Scenes/SampleScene.unity`. Unity 6000.6.6f1’de bu sahneyi açıp Play’e basın. Açılışta **Başla**, ana menüde tekrar **Başla** ve bölüm sonunda **Sonraki bölüm** düğmesini kullanın. Bu sahnede klavye provası, DebugHUD ve örnek canavar etkinleşmez. Galaxy S8 için Game sekmesinden Simulator ve Samsung Galaxy S8 profili seçilebilir.
+**Başlangıç sahnesi** `Assets/Scenes/SampleScene.unity`. Unity 6000.6.6f1’de bu sahneyi açıp Play’e basın. Açılış ekranına dokunun, ana menüde **Başla** ve bölüm sonunda **Sonraki Bölüm** düğmesini kullanın. Bu sahnede klavye provası, DebugHUD ve oynanış testine ait örnek canavar bileşeni etkinleşmez. Galaxy S8 için Game sekmesinden Simulator ve Samsung Galaxy S8 profili seçilebilir. Güncel kullanıcı adımları [README’de](../README.md), APK teslim bilgileri [teslim notlarında](../TESLIM_NOTLARI.txt) bulunur.
 
 ## Ekip kaynakları
 
 - Yeliz’in [PR #2](https://github.com/Nisahamis/CisternHorror/pull/2) dalı `Sarnic/yeliz` üzerinde `565abe5` ve `4a3a83c`. Bölüm üreticisi, üç zorluk kademesi, ikili/üçlü satırlar, sağ/sol dönüşler, kamera ve rota gösterimi, dokunma ve zıplama, su zamanlayıcısı, iki yanlış ve aynı seed ile tekrar deneme bu çalışmadan geliyor.
 - Nisa’nın onaylı görselleri `6b1a783`, entegrasyonun önceki tabanı `e0bf9e9`. Mevcut dokular, karakter, ekran tasarımları ve 32 PPU portre kamera düzeni kullanılıyor.
-- Zozan’ın korku, ses, gözler, saldırı, ana menü/HUD ve kayıt akışı `cf3706b` üzerinden korunuyor. GitHub’da PR #2 incelemeden önce `main` üzerinde `4c36df1` ile birleştirilmişti. Bu çalışma yerel `entegrasyon/nisa-gorsel` dalında.
+- Zozan’ın korku, ses, gözler, saldırı, ana menü/HUD ve kayıt akışı `cf3706b` üzerinden korunuyor. GitHub’da PR #2 incelemeden önce `main` üzerinde `4c36df1` ile birleştirilmişti. Oynanış teslimi GitHub’daki `entegrasyon/nisa-gorsel` dalında.
 
 ## Bağlantılar ve davranış
 
