@@ -11,6 +11,7 @@ namespace Sarnic
     {
         [Tooltip("Boşsa büyük bir su zemini oluşturulur.")]
         public SpriteRenderer waterRenderer;
+        public bool usePlaceholderWater = true;
         public Color calmColor = new Color(0.02f, 0.06f, 0.08f);
         public Color dangerColor = new Color(0.08f, 0.22f, 0.24f);
         [Tooltip("Ani yükselmenin hızı (saniyede, 0..1 ölçeğinde).")]
@@ -27,7 +28,7 @@ namespace Sarnic
 
         void Awake()
         {
-            if (waterRenderer == null)
+            if (waterRenderer == null && usePlaceholderWater)
             {
                 var go = new GameObject("Water");
                 go.transform.SetParent(transform, false);

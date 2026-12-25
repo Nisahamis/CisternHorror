@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Sarnic
 {
-    public enum GameState { Preview, Playing, Busy, Dead, LevelComplete, Paused }
+    public enum GameState { Preview, Playing, Busy, Dead, LevelComplete, Paused, Menu }
 
     /// <summary>
     /// Oyunun beyni: bölüm üretir, rotayı gösterir, ışıkları söndürür, doğru/yanlış tuşu kontrol eder,
@@ -100,6 +100,7 @@ namespace Sarnic
         {
             Instance = this;
             EnsureComponents();
+            SetState(GameState.Menu);
         }
 
         void OnDestroy()
@@ -118,6 +119,21 @@ namespace Sarnic
 
         /// <summary>Menüdeki "Başla" butonu için: ilk bölümü üretir ve başlatır.</summary>
         public void StartGame() => StartLevel(startLevel);
+
+        public void ReturnToMenu()
+        {
+            StopPending();
+            if (State == GameState.Paused) Time.timeScale = 1f;
+            SetState(GameState.Menu);
+            water.Running = false;
+            water.ResetWater(0f, 0f);
+            player.CancelJump();
+            cameraFollow.StopMove();
+            darkness.SetInstant(0f);
+            fader.FadeTo(0f, transitionFadeSeconds);
+            builder.Clear();
+            CurrentLevel = null;
+        }
 
         void Update()
         {
@@ -141,7 +157,10 @@ namespace Sarnic
             BeginAttempt(showRoutePreview, false);
         }
 
-        public void NextLevel() => StartLevel(LevelNumber + 1);
+        public void NextLevel()
+        {
+            if (State == GameState.LevelComplete) StartLevel(LevelNumber + 1);
+        }
 
         /// <summary>
         /// Aynı bölümü AYNI dizilimle baştan başlatır (hafıza mekaniği).
@@ -149,6 +168,7 @@ namespace Sarnic
         /// </summary>
         public void RestartAttempt()
         {
+            if (CurrentLevel == null || State != GameState.Dead) return;
             StopPending();
             bool replay = showRoutePreview && routeReplayAfterDeaths > 0 && DeathsSincePreview >= routeReplayAfterDeaths;
             BeginAttempt(replay, replay);
@@ -165,6 +185,7 @@ namespace Sarnic
             water.Running = false;
             water.ResetWater(CurrentLevel.waterStart, CurrentLevel.waterRiseSpeed);
             cameraFollow.LookDirection = builder.DirectionAfter(-1);
+            UpdateCameraFocus(-1);
             cameraFollow.Snap();
             darkness.follow = player.transform;
             fader.FadeTo(0f, transitionFadeSeconds);
@@ -251,6 +272,7 @@ namespace Sarnic
                 lastSafePosition = tile.transform.position;
                 lastSafeRow = tile.Row;
                 cameraFollow.LookDirection = builder.DirectionAfter(tile.Row);
+                UpdateCameraFocus(tile.Row);
                 foreach (Tile other in builder.Rows[tile.Row])
                     if (other != tile) other.Sink(otherTilesSinkDelay);
                 GameEvents.RaiseCorrectTile(tile);
@@ -304,8 +326,7 @@ namespace Sarnic
         /// </summary>
         public void Die(DeathType type)
         {
-            if (State == GameState.Dead || State == GameState.LevelComplete ||
-                State == GameState.Paused || State == GameState.Preview) return;
+            if (State != GameState.Playing && State != GameState.Busy) return;
             StopPending();
             player.CancelJump();
             water.Running = false;
@@ -319,6 +340,7 @@ namespace Sarnic
 
         public void SetPaused(bool paused)
         {
+            if (paused && State is GameState.Menu or GameState.Dead or GameState.LevelComplete) return;
             if (paused && State != GameState.Paused)
             {
                 stateBeforePause = State;
@@ -339,6 +361,13 @@ namespace Sarnic
         {
             State = s;
             player.InputEnabled = s == GameState.Playing;
+        }
+
+        void UpdateCameraFocus(int row)
+        {
+            cameraFollow.LookPoint = row < builder.LastRow
+                ? builder.RowCenters[row + 1]
+                : builder.Exit.LandingPosition;
         }
 
         IEnumerator FadeThen(float wait, Action action)
@@ -380,7 +409,7 @@ namespace Sarnic
             if (fader == null) fader = cam.GetComponent<ScreenFader>();
             if (fader == null) fader = cam.gameObject.AddComponent<ScreenFader>();
 
-            if (player == null) player = FindFirstObjectByType<PlayerController>();
+            if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (player == null) player = CreatePlaceholderPlayer();
 
             player.Init(this, builder, cam);

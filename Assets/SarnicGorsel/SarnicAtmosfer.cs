@@ -26,12 +26,14 @@ namespace Sarnic.Gorsel
         Light2D kaynak;
         float rotaAydinligi = 1;
         float hedefAydinlik = 1;
+        float oynanisKaranligi;
         Tema? gosterilenTema;
         public event System.Action<Tema> TemaDegisti;
         [SerializeField, Range(0, 2)] float rotaGosterimCarpani = 1.24f;
         [SerializeField, Min(.01f)] float gecisSuresi = .45f;
 
         public void TemaSec(Tema deger) => tema = deger;
+        public void OynanisKaranligiAta(float deger) => oynanisKaranligi = Mathf.Clamp01(deger);
         public void RotaGosterimi(bool gosteriliyor) =>
             hedefAydinlik = gosteriliyor ? rotaGosterimCarpani : 1;
 
@@ -54,7 +56,8 @@ namespace Sarnic.Gorsel
             if (Application.IsPlaying(gameObject))
                 rotaAydinligi = Mathf.MoveTowards(rotaAydinligi, hedefAydinlik,
                     Time.unscaledDeltaTime * Mathf.Abs(rotaGosterimCarpani - 1) / Mathf.Max(.01f, gecisSuresi));
-            kaynak.intensity = aydinlik * (tema == Tema.Lanetli ? .42f : .77f) * rotaAydinligi;
+            kaynak.intensity = aydinlik * (tema == Tema.Lanetli ? .42f : .77f) * rotaAydinligi *
+                Mathf.Lerp(1, .63f, oynanisKaranligi);
         }
     }
 }

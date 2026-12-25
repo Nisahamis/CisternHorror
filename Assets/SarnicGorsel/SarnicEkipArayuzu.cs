@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace Sarnic.Gorsel
 {
+    using GameEvents = CisternHorror.GameEvents;
     public sealed class SarnicEkipArayuzu : MonoBehaviour
     {
         [SerializeField] GameObject acilis;
@@ -23,6 +24,8 @@ namespace Sarnic.Gorsel
         Text ses, sonucBolum, sonucRekor;
         HorrorUI controller;
         Button basla, tekrar;
+        Text zamanYazisi;
+        int sonSure = -2;
 
         internal void Bagla(HorrorUI ui)
         {
@@ -71,6 +74,16 @@ namespace Sarnic.Gorsel
             suPaneli.rectTransform.sizeDelta = new Vector2(29, 575);
             suPaneli.color = new Color(.06f, .10f, .14f, .77f);
             suPaneli.transform.Find("Label").GetComponent<Text>().fontSize = 29;
+            if (GameManager.Instance)
+            {
+                zamanYazisi = Instantiate(bolum, hud, false);
+                zamanYazisi.name = "Sure";
+                zamanYazisi.alignment = TextAnchor.MiddleCenter;
+                var zaman = zamanYazisi.rectTransform;
+                zaman.anchorMin = zaman.anchorMax = zaman.pivot = new Vector2(.5f, 1);
+                zaman.anchoredPosition = new Vector2(0, -36);
+                zaman.sizeDelta = new Vector2(156, 84);
+            }
 
             basla = menu.Find("StartButton").GetComponent<Button>();
             tekrar = olum.Find("RetryButton").GetComponent<Button>();
@@ -119,7 +132,9 @@ namespace Sarnic.Gorsel
             rekorAlani.sizeDelta = new Vector2(730, 98);
             sonucRekor.fontSize = 51;
             sonucRekor.resizeTextMaxSize = 51;
-            alan.Find("Sonraki").gameObject.SetActive(false);
+            var sonraki = alan.Find("Sonraki").GetComponent<Button>();
+            sonraki.gameObject.SetActive(GameManager.Instance != null);
+            sonraki.onClick.AddListener(GameEvents.RaiseNextLevelRequested);
             alan.Find("AnaMenu").GetComponent<Button>().onClick.AddListener(ui.ReturnToMenu);
 
             if (acilis)
@@ -168,8 +183,19 @@ namespace Sarnic.Gorsel
         {
             if (!sonuc) return;
             sonucBolum.text = "BÖLÜM " + bolum;
-            sonucRekor.text = "EN İYİ BÖLÜM  " + HorrorProgress.BestLevel;
+            int rekor = GameManager.Instance ? GameManager.BestLevel : HorrorProgress.BestLevel;
+            sonucRekor.text = "EN İYİ BÖLÜM  " + rekor;
             sonuc.SetActive(true);
+        }
+
+        void Update()
+        {
+            if (!zamanYazisi || !GameManager.Instance) return;
+            var oyun = GameManager.Instance;
+            int sure = oyun.IsShowingRoute || oyun.CurrentLevel == null ? -1 : Mathf.CeilToInt(oyun.water.SecondsLeft);
+            if (sure == sonSure) return;
+            sonSure = sure;
+            zamanYazisi.text = sure < 0 ? "—" : $"{sure / 60:00}:{sure % 60:00}";
         }
 
         void AyarlariAc()

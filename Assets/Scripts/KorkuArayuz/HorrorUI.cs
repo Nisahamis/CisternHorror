@@ -117,7 +117,7 @@ namespace CisternHorror.KorkuArayuz
             SetPaused(false);
             playing = true;
             fear = HorrorProgress.FearFor(level);
-            HorrorProgress.RecordLevel(level);
+            if (!Sarnic.GameManager.Instance) HorrorProgress.RecordLevel(level);
             mistakes = 0;
             RefreshMistakes();
             SetWater(0f);
@@ -143,7 +143,11 @@ namespace CisternHorror.KorkuArayuz
             playing = false;
         }
 
-        void OnLevelCompleted(int level) => ShowBanner("ÇIKIŞA ULAŞTIN", 1.4f);
+        void OnLevelCompleted(int level)
+        {
+            playing = false;
+            ShowBanner("ÇIKIŞA ULAŞTIN", 1.4f);
+        }
 
         void SetWater(float level)
         {
@@ -227,7 +231,7 @@ namespace CisternHorror.KorkuArayuz
 
         void RefreshBest()
         {
-            int best = HorrorProgress.BestLevel;
+            int best = Sarnic.GameManager.Instance ? Sarnic.GameManager.BestLevel : HorrorProgress.BestLevel;
             bestText.text = best > 0 ? "EN İYİ: BÖLÜM " + best : "";
         }
 

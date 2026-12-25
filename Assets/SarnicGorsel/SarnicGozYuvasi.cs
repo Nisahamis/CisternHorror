@@ -14,6 +14,11 @@ namespace Sarnic.Gorsel
         public Ortam KonumTuru => ortam;
         public float Olcek => olcek;
         public int CizimSirasi => ortam == Ortam.Su ? 1 : 5;
+        public void KonfigurasyonAta(Ortam tur, float boyut)
+        {
+            ortam = tur;
+            olcek = boyut;
+        }
 
         void OnEnable() => Yuvalar.Add(this);
         void OnDisable() => Yuvalar.Remove(this);

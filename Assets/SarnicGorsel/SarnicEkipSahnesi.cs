@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Sarnic.Gorsel
 {
+    using GameEvents = CisternHorror.GameEvents;
     // Sahne açıkça ekip sistemlerini ister. Görsel test sahneleri bağımsız kalır.
     public sealed class SarnicEkipSahnesi : MonoBehaviour
     {

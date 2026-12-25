@@ -18,6 +18,9 @@ namespace Sarnic
         [Tooltip("Açıkken her telefonda yatayda en az 'Visible Width' birim görünür.")]
         public bool fitWidth = true;
         public float visibleWidth = 6.5f;
+        [Tooltip("Görsel piksel ızgarası. 0 ise konum yuvarlanmaz.")]
+        public int positionPixelsPerUnit;
+        public Vector2? LookPoint { get; set; }
 
         /// <summary>Koridorun gittiği yön. GameManager her adımda ayarlar.</summary>
         public Vector2 LookDirection { get; set; } = Vector2.up;
@@ -90,8 +93,14 @@ namespace Sarnic
             if (fitWidth && cam.aspect > 0f) cam.orthographicSize = visibleWidth / (2f * cam.aspect);
         }
 
-        Vector2 Desired() =>
-            target != null ? (Vector2)target.position + LookDirection * lookAhead : (Vector2)transform.position;
+        Vector2 Desired()
+        {
+            if (target == null) return transform.position;
+            Vector2 position = target.position;
+            return LookPoint.HasValue
+                ? Vector2.MoveTowards(position, LookPoint.Value, lookAhead)
+                : position + LookDirection * lookAhead;
+        }
 
         Vector2 Clamp(Vector2 p)
         {
@@ -101,6 +110,12 @@ namespace Sarnic
             return p;
         }
 
-        void SetPos(Vector2 p) => transform.position = new Vector3(p.x, p.y, transform.position.z);
+        void SetPos(Vector2 p)
+        {
+            if (positionPixelsPerUnit > 0)
+                p = new Vector2(Mathf.Round(p.x * positionPixelsPerUnit), Mathf.Round(p.y * positionPixelsPerUnit)) /
+                    positionPixelsPerUnit;
+            transform.position = new Vector3(p.x, p.y, transform.position.z);
+        }
     }
 }

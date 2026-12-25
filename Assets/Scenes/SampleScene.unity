@@ -119,6 +119,83 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &187578228
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1498415247}
+    m_Modifications:
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3399271965556018893, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_Name
+      value: Fenerci
+      objectReference: {fileID: 0}
+    - target: {fileID: 3399271965556018893, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+--- !u!114 &187578229 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2333511401785531853, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+  m_PrefabInstance: {fileID: 187578228}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 284b79a4b927675449de5b8c37af6b9d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicKarakterGorseli
+--- !u!4 &187578230 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1486131572056779105, guid: 2987f1f2e7daf304b84b9440462669f0, type: 3}
+  m_PrefabInstance: {fileID: 187578228}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -131,6 +208,9 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420035}
+  - component: {fileID: 519420034}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -156,8 +236,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
   m_RequiresOpaqueTextureOption: 2
@@ -225,7 +305,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 8
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -256,6 +336,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22349a1cfafa1b4ea7eed58bf843f48, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.ScreenFader
+  fadeRenderer: {fileID: 0}
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
+--- !u!114 &519420034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efdcc9d559673ae49b33619c154ecac7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.CameraFollow
+  target: {fileID: 0}
+  smoothTime: 0.25
+  lookAhead: 2.5
+  fitWidth: 0
+  visibleWidth: 6.5
+  positionPixelsPerUnit: 32
+--- !u!114 &519420035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
+  m_ComponentVersion: 1
+  m_AssetsPPU: 32
+  m_RefResolutionX: 288
+  m_RefResolutionY: 512
+  m_CropFrame: 4
+  m_GridSnapping: 2
+  m_FilterMode: 0
+  m_UpscaleRT: 0
+  m_PixelSnapping: 0
+  m_CropFrameX: 0
+  m_CropFrameY: 0
+  m_StretchFill: 0
 --- !u!1001 &536234860
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -366,6 +502,267 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7753892532118629239, guid: d2c4fc177ebe4b941ae6fa47e1245ffb, type: 3}
   m_PrefabInstance: {fileID: 536234860}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &591337799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 591337806}
+  - component: {fileID: 591337805}
+  - component: {fileID: 591337804}
+  - component: {fileID: 591337803}
+  - component: {fileID: 591337802}
+  - component: {fileID: 591337801}
+  - component: {fileID: 591337800}
+  m_Layer: 0
+  m_Name: "Ger\xE7ek Oynan\u0131\u015F"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &591337800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e310ef23b908b4ba3bcf3c0ebebc62, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicOyunGorselleri
+  oyun: {fileID: 591337805}
+  atmosfer: {fileID: 619394803}
+  karakter: {fileID: 187578229}
+  gecis: {fileID: 1068923581}
+  yankilar: {fileID: 1296930058}
+  suKarolari:
+  - {fileID: 21300000, guid: 63956dc9aab8491792506f3a27768e26, type: 3}
+  - {fileID: 21300000, guid: b2fee86c8bc5489982a337d7921ba488, type: 3}
+  - {fileID: 21300000, guid: 2dad92a57941452c84b11a170bc30c81, type: 3}
+  duvarKarolari:
+  - {fileID: 21300000, guid: 1bf564e3baa54cf29ff41768e7b40791, type: 3}
+  - {fileID: 21300000, guid: d1ca73e40f5c4ab8bbff187650f20a26, type: 3}
+  - {fileID: 21300000, guid: 16832672cb5540c4b0b952e18277cd32, type: 3}
+  - {fileID: 21300000, guid: d1bf33cea3b54b4b91cad47a12d15cb1, type: 3}
+  basilmis:
+  - {fileID: 21300000, guid: 5b4268c01d744b909671e4894de61408, type: 3}
+  - {fileID: 21300000, guid: 150d2860f2504149a15df727a311008a, type: 3}
+  - {fileID: 21300000, guid: cb9bbb3c409444a48c415a62f6a67f3b, type: 3}
+  - {fileID: 21300000, guid: 0b55320073254cccba9e4d1b63f8d8cf, type: 3}
+  - {fileID: 21300000, guid: 9122904d3cec4836ad8e66b03e8fada9, type: 3}
+  batmis:
+  - {fileID: 21300000, guid: c6c0f27f5b354dc48add3e7f26e12c00, type: 3}
+  - {fileID: 21300000, guid: 6b7eea5604ff45fca7c6b6c78ef79e5b, type: 3}
+  - {fileID: 21300000, guid: 9ebcebcbc83449e7b245a1cbf01f63e2, type: 3}
+  - {fileID: 21300000, guid: 600d3855bacf45259790c0156efcd3d5, type: 3}
+  - {fileID: 21300000, guid: 49c9f61097774485be86b46dbdcd88aa, type: 3}
+  nisler:
+  - {fileID: 21300000, guid: febd5a3c147103a4599d38a8fe18249f, type: 3}
+  - {fileID: 21300000, guid: 6d54ef24854490a4fb9c3f8031b64c38, type: 3}
+  - {fileID: 21300000, guid: 8f2c059d020c4934b9cae8b56bab08c1, type: 3}
+  - {fileID: 21300000, guid: 036e73e9f0db4fe429caf47ff2a39294, type: 3}
+  tasMalzemesi: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  dalga: {fileID: 8375651199661084744, guid: 49aab27fe52f95c468f73444406e724c, type: 3}
+  mum: {fileID: 4728194552404074054, guid: 0ef0854f6c65efd4bb7ede3b8d9e7f7d, type: 3}
+  sis: {fileID: 811714773809336561, guid: fc677ddec03487f45a0cf9b6b0392422, type: 3}
+  cikisPlatformu: {fileID: 100, guid: c908722303094054bb03d475fbada7dc, type: 3}
+--- !u!114 &591337801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24614c89c36a4846baf6affc6b21809f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CisternHorror.OynanisKoprusu
+  waitForMenu: 1
+--- !u!114 &591337802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf3106e4e04251746a5ebbf22fee611b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.LevelBuilder
+  tilePrefab: {fileID: 717265698777520824, guid: f7f602552f11c204ebaf47570fe7369b, type: 3}
+  startPlatformPrefab: {fileID: 100, guid: 4e8425289562409d9a74a2db185b69c1, type: 3}
+  exitPrefab: {fileID: 566008860690221865, guid: 1dd3a0414ffff994f8fab631ab95e6cf, type: 3}
+  columnPrefab: {fileID: 100, guid: 26e348035178473db854673cdc515645, type: 3}
+  placeColumns: 1
+  colorSprites:
+  - {fileID: 21300000, guid: 3b84d389be654b3294c1779cffb2772c, type: 3}
+  - {fileID: 21300000, guid: c74e525ff35941de9286e689a37f07a7, type: 3}
+  - {fileID: 21300000, guid: bec590439f3f48e98e15f76a36a8c348, type: 3}
+  - {fileID: 21300000, guid: 5191881ef3ef4c70b6c075879eb8d800, type: 3}
+  - {fileID: 21300000, guid: 4818113c69d841e1b88a74c5ed1c0cd3, type: 3}
+  colorTints:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  rowSpacing: 1.4
+  columnSpacing: 1.75
+  tileSize: {x: 1.25, y: 1.25}
+  turnGap: 2
+  startGap: 1.8
+  exitGap: 1.8
+  startPlatformSize: {x: 3.4, y: 1.4}
+  exitSize: {x: 2.2, y: 1.4}
+  columnEveryRows: 3
+  columnOffset: 3.47
+  waterPointOffset: 2.4
+  behindColumn: 0.7
+  minDistanceToTiles: 1.25
+--- !u!114 &591337803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d82d474a164a02c4db1c1a4b79fa96dc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.WaterController
+  waterRenderer: {fileID: 0}
+  usePlaceholderWater: 0
+  calmColor: {r: 0.02, g: 0.06, b: 0.08, a: 1}
+  dangerColor: {r: 0.08, g: 0.22, b: 0.24, a: 1}
+  surgeSpeed: 0.6
+--- !u!114 &591337804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d06c9b258b6811f42ad361a8218e1bbd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.DarknessController
+  usePlaceholderOverlay: 0
+  follow: {fileID: 0}
+  lightRadius: 2.2
+  softEdge: 1.4
+  maxDarkness: 0.93
+  previewDarkness: 0.25
+  lightsOutSeconds: 1
+  overlaySize: 40
+--- !u!114 &591337805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b85728d8db64dc446807f8dc97668bf4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.GameManager
+  builder: {fileID: 591337802}
+  player: {fileID: 1498415248}
+  water: {fileID: 591337803}
+  cameraFollow: {fileID: 519420034}
+  darkness: {fileID: 591337804}
+  fader: {fileID: 519420033}
+  startLevel: 1
+  randomSeed: 1
+  fixedSeed: 12345
+  difficulty:
+    startRows: 3
+    rowsPerLevel: 1
+    maxRows: 12
+    mediumFromRows: 5
+    hardFromRows: 8
+    easy:
+      name: Kolay
+      threeTileChance: 0
+      minTurns: 0
+      maxTurns: 0
+      previewSecondsPerRow: 1
+      flashSeconds: 0.9
+      waterSecondsPerRow: 3
+      waterStart: 0
+      darkZoneChance: 0
+      scareIntensity: 0.3
+    medium:
+      name: Orta
+      threeTileChance: 0
+      minTurns: 1
+      maxTurns: 1
+      previewSecondsPerRow: 0.75
+      flashSeconds: 0.6
+      waterSecondsPerRow: 2.4
+      waterStart: 0
+      darkZoneChance: 0
+      scareIntensity: 0.6
+    hard:
+      name: Zor
+      threeTileChance: 0.35
+      minTurns: 2
+      maxTurns: 3
+      previewSecondsPerRow: 0.55
+      flashSeconds: 0.35
+      waterSecondsPerRow: 1.8
+      waterStart: 0
+      darkZoneChance: 0.35
+      scareIntensity: 1
+    waterSecondsDecreasePerLevel: 0.05
+    waterSecondsPerRowMin: 1.4
+    extraSeconds: 3
+    firstMistakeSurge: 0.25
+    darkZoneFlashMultiplier: 0.5
+  showRoutePreview: 1
+  previewStartDelay: 0.6
+  previewGapAfterFlash: 0.1
+  previewScareSlotSeconds: 0.5
+  previewScareSlotChance: 0.5
+  previewBlackoutSeconds: 0.35
+  previewBlackHoldSeconds: 0.3
+  pauseBeforeLightsOut: 0.4
+  routeReplayAfterDeaths: 3
+  maxMistakes: 2
+  otherTilesSinkDelay: 0.15
+  wrongTileReturnDelay: 0.6
+  scareBoostAfterMistake: 0.3
+  autoRestartAfterDeath: 1
+  deathRestartDelay: 2.5
+  autoNextLevel: 1
+  levelCompleteDelay: 1.5
+  transitionFadeSeconds: 0.3
+  startOnPlay: 0
+--- !u!4 &591337806
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591337799}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,6 +773,7 @@ GameObject:
   m_Component:
   - component: {fileID: 619394802}
   - component: {fileID: 619394801}
+  - component: {fileID: 619394803}
   m_Layer: 0
   m_Name: Global Light 2D
   m_TagString: Untagged
@@ -393,8 +791,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   m_ComponentVersion: 4
   m_LightType: 4
   m_BlendStyleIndex: 0
@@ -470,6 +868,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &619394803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 619394800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5268221236eb62c468bb2532ae3959d5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicAtmosfer
+  tema: 0
+  aydinlik: 1
+  yerelIsik: 1
+  titresim: 0.07
+  golge: 0.62
+  sis: 0.6
+  dalga: 0.63
+  yansima: 0.85
+  bariyer: 0.94
+  yosun: 0.65
+  hiz: 1
+  rotaGosterimCarpani: 1.24
+  gecisSuresi: 0.45
 --- !u!1 &709627219
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,8 +924,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicEkipSahnesi
   arayuz: {fileID: 709627221}
-  gecis: {fileID: 0}
-  karakter: {fileID: 0}
+  gecis: {fileID: 1068923581}
+  karakter: {fileID: 187578229}
   tuslar: []
   klavyeProvasi: 0
 --- !u!114 &709627221
@@ -525,7 +948,7 @@ MonoBehaviour:
   panel: {fileID: 21300000, guid: d40060a33f071ea43ada612ebb8e9618, type: 3}
   menuArkaPlani: {fileID: 21300000, guid: cdd3c355523f2014da153217d55fe09b, type: 3}
   sonucArkaPlani: {fileID: 21300000, guid: 3ff2f69a04df34c429beefe4bf4386f1, type: 3}
-  oynanisHazir: 0
+  oynanisHazir: 1
 --- !u!4 &709627222
 Transform:
   m_ObjectHideFlags: 0
@@ -541,6 +964,215 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1068923580
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4558463163250784952, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_Name
+      value: GorselGecis
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8872775195939373305, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+--- !u!114 &1068923581 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1940357517957173652, guid: c5aa7e9c16372164ea475deb300cf495, type: 3}
+  m_PrefabInstance: {fileID: 1068923580}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73bfa9c25420dcf4bab6a2f12f5fcd0e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicGorselGecis
+--- !u!1 &1296930057
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1296930059}
+  - component: {fileID: 1296930058}
+  m_Layer: 0
+  m_Name: "Oynan\u0131\u015F Su Yank\u0131lar\u0131"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1296930058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296930057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e80d7b16a90389e4ba19b52ab6ee0ecc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicSuYankisi
+  sprite: {fileID: 21300000, guid: b80d69c9da172ba4ab766bb98bbf6603, type: 3}
+  suMalzemesi: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  damlaNoktalari: []
+  karakter: {fileID: 187578229}
+  ekipOlaylari: 1
+  kapasite: 8
+  damlaAraligi: 2.3
+  yogunluk: 0.75
+--- !u!4 &1296930059
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296930057}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1498415246
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1498415247}
+  - component: {fileID: 1498415248}
+  m_Layer: 0
+  m_Name: Oyuncu
+  m_TagString: Player
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1498415247
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498415246}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 187578230}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1498415248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498415246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3428c324762897c47ba8731a40348870, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.PlayerController
+  jumpDuration: 0.35
+  jumpScale: 1.35
+  tapRadius: 0.6
+  animator: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -549,3 +1181,7 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 536234860}
   - {fileID: 709627222}
+  - {fileID: 591337806}
+  - {fileID: 1498415247}
+  - {fileID: 1068923580}
+  - {fileID: 1296930059}

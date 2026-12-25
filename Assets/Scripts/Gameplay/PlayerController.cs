@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -26,6 +28,8 @@ namespace Sarnic
         public int CurrentRow { get; private set; } = -1;   // -1 = başlangıç platformu
         public bool InputEnabled { get; set; }
         public bool IsJumping { get; private set; }
+        public Vector3 JumpDirection { get; private set; }
+        public event Action Landed;
 
         static readonly int IsJumpingHash = Animator.StringToHash("IsJumping");
 
@@ -34,6 +38,13 @@ namespace Sarnic
         Camera cam;
         Vector3 baseScale;
         Coroutine jump;
+        readonly List<RaycastResult> uiHits = new();
+        PointerEventData pointerEvent;
+        EventSystem pointerEventSystem;
+#if ENABLE_INPUT_SYSTEM
+        Touchscreen lastTouchDevice;
+        double lastTouchStart = double.NegativeInfinity;
+#endif
 
         void Awake() => baseScale = transform.localScale;
 
@@ -46,15 +57,20 @@ namespace Sarnic
 
         void Update()
         {
-            if (!InputEnabled || IsJumping || cam == null) return;
-            if (!TryGetTap(out Vector2 screenPos)) return;
-            Vector3 world = cam.ScreenToWorldPoint(screenPos);
-            TryMoveTowards(world);
+            if (TryGetTap(out Vector2 screenPos) && InputEnabled && !IsJumping && cam != null)
+                TryMoveAtScreenPoint(screenPos);
+        }
+
+        public bool TryMoveAtScreenPoint(Vector2 screenPos)
+        {
+            if (!cam || !cam.pixelRect.Contains(screenPos) || IsOverUI(screenPos)) return false;
+            return TryMoveTowards(cam.ScreenToWorldPoint(screenPos));
         }
 
         /// <summary>Dünya noktasına en yakın geçerli hedefe (sonraki satırdaki tuş ya da çıkış) zıplar.</summary>
         public bool TryMoveTowards(Vector2 worldPoint)
         {
+            if (!InputEnabled || IsJumping) return false;
             Collider2D best = null;
             float bestDist = float.MaxValue;
             foreach (Collider2D hit in Physics2D.OverlapCircleAll(worldPoint, tapRadius))
@@ -87,6 +103,7 @@ namespace Sarnic
 
         IEnumerator JumpRoutine(Vector3 target, int row, Action onLanded)
         {
+            JumpDirection = target - transform.position;
             SetJumping(true);
             GameEvents.RaisePlayerJumped();
             Vector3 from = transform.position;
@@ -103,6 +120,7 @@ namespace Sarnic
             CurrentRow = row;
             jump = null;
             SetJumping(false);
+            Landed?.Invoke();
             onLanded?.Invoke();
         }
 
@@ -129,34 +147,55 @@ namespace Sarnic
             if (animator != null) animator.SetBool(IsJumpingHash, value);
         }
 
-        static bool TryGetTap(out Vector2 screenPos)
+        bool TryGetTap(out Vector2 screenPos)
         {
             screenPos = default;
 #if ENABLE_INPUT_SYSTEM
+            var touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
+            {
+                double start = touch.primaryTouch.startTime.ReadValue();
+                if (touch == lastTouchDevice && start == lastTouchStart) return false;
+                lastTouchDevice = touch;
+                lastTouchStart = start;
+                screenPos = touch.primaryTouch.position.ReadValue();
+                return true;
+            }
             Pointer pointer = Pointer.current; // dokunmatik ekran ya da fare
             if (pointer == null || !pointer.press.wasPressedThisFrame) return false;
             screenPos = pointer.position.ReadValue();
-            return !IsOverUI(-1);
+            return true;
 #else
             if (Input.touchCount > 0)
             {
                 Touch touch = Input.GetTouch(0);
                 if (touch.phase != TouchPhase.Began) return false;
                 screenPos = touch.position;
-                return !IsOverUI(touch.fingerId);
+                return true;
             }
             if (!Input.GetMouseButtonDown(0)) return false;
             screenPos = Input.mousePosition;
-            return !IsOverUI(-1);
+            return true;
 #endif
         }
 
         // Menü/duraklat butonlarına basınca karakter zıplamasın.
-        static bool IsOverUI(int pointerId)
+        bool IsOverUI(Vector2 screenPosition)
         {
             EventSystem es = EventSystem.current;
             if (es == null) return false;
-            return pointerId >= 0 ? es.IsPointerOverGameObject(pointerId) : es.IsPointerOverGameObject();
+            if (pointerEventSystem != es)
+            {
+                pointerEventSystem = es;
+                pointerEvent = new PointerEventData(es);
+            }
+            pointerEvent.Reset();
+            pointerEvent.position = screenPosition;
+            uiHits.Clear();
+            es.RaycastAll(pointerEvent, uiHits);
+            foreach (var hit in uiHits)
+                if (hit.module is GraphicRaycaster) return true;
+            return false;
         }
     }
 }

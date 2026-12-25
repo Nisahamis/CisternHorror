@@ -15,27 +15,69 @@ using Object = UnityEngine.Object;
 
 namespace Sarnic.Gorsel
 {
+    using GameEvents = CisternHorror.GameEvents;
     [InitializeOnLoad]
-    public static class NisaGorselDogrulama
+    public static partial class NisaGorselDogrulama
     {
         const string Anahtar = "NisaGorselDogrulama";
         static readonly string[] Sahneler = { "OrtamTest", "NisaParkurTest", "NisaEkranTest", "SampleScene", "NisaEkipTest" };
         static IEnumerator kontroller;
         static int hata;
         static double sonSure;
+        static double baslamaAni;
 
         static NisaGorselDogrulama()
         {
+            if (SessionState.GetBool(Anahtar + "sirada", false)) EditorAcilisiniBekle();
             if (SessionState.GetInt(Anahtar, -1) < 0) return;
             EditorApplication.update += Izle;
         }
 
         [MenuItem("Sarnic/Nisa Gorsel Play Mode Dogrulamasi")]
         public static void Calistir()
+            => Baslat(false);
+
+        [MenuItem("Sarnic/Gercek Oyun Play Mode Dogrulamasi")]
+        public static void GercekOyunuCalistir()
+        {
+            if (!Application.isBatchMode)
+            {
+                Baslat(true);
+                return;
+            }
+            SessionState.SetBool(Anahtar + "sirada", true);
+            EditorAcilisiniBekle();
+        }
+
+        static void EditorAcilisiniBekle()
+        {
+            baslamaAni = EditorApplication.timeSinceStartup + 7;
+            EditorApplication.update -= HazirOluncaBaslat;
+            EditorApplication.update += HazirOluncaBaslat;
+        }
+
+        static void HazirOluncaBaslat()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                baslamaAni = EditorApplication.timeSinceStartup + 3;
+                return;
+            }
+            if (EditorApplication.timeSinceStartup < baslamaAni) return;
+            SessionState.EraseBool(Anahtar + "sirada");
+            EditorApplication.update -= HazirOluncaBaslat;
+            Baslat(true);
+        }
+
+        static bool Gercek => SessionState.GetBool(Anahtar + "gercek", false);
+        static string SahneAdi(int i) => Gercek ? "SampleScene" : Sahneler[i];
+
+        static void Baslat(bool gercek)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             SessionState.SetBool(Anahtar + "hata", false);
+            SessionState.SetBool(Anahtar + "gercek", gercek);
             SessionState.SetInt(Anahtar, 0);
             SessionState.SetBool(Anahtar + "bitti", false);
             Directory.CreateDirectory("Logs/NisaGorsel");
@@ -46,8 +88,8 @@ namespace Sarnic.Gorsel
 
         static void SahneyeGir(int i)
         {
-            Debug.Log("[NISA] Play Mode başlatılıyor: " + Sahneler[i]);
-            EditorSceneManager.OpenScene(NisaGorselKurulum.SahneYolu + Sahneler[i] + ".unity");
+            Debug.Log("[NISA] Play Mode başlatılıyor: " + SahneAdi(i));
+            EditorSceneManager.OpenScene(NisaGorselKurulum.SahneYolu + SahneAdi(i) + ".unity");
             EditorApplication.EnterPlaymode();
         }
 
@@ -63,11 +105,12 @@ namespace Sarnic.Gorsel
             if (!EditorApplication.isPlaying) return;
             if (kontroller == null)
             {
-                kontroller = i switch { 0 => Ortam(), 1 => Parkur(), 2 => Ekranlar(), 3 => Acilis(), _ => Ekip() };
-                sonSure = EditorApplication.timeSinceStartup + 90;
+                kontroller = Gercek ? Duzlestir(GercekOyun()) : i switch
+                    { 0 => Ortam(), 1 => Parkur(), 2 => Ekranlar(), 3 => Acilis(), _ => Ekip() };
+                sonSure = EditorApplication.timeSinceStartup + (Gercek ? 180 : 90);
                 hata = 0;
                 Application.logMessageReceived += Kayit;
-                Debug.Log("[NISA] Play Mode etkin: " + Sahneler[i]);
+                Debug.Log("[NISA] Play Mode etkin: " + SahneAdi(i));
             }
             if (EditorApplication.isPaused) EditorApplication.isPaused = false;
             EditorApplication.QueuePlayerLoopUpdate();
@@ -76,7 +119,7 @@ namespace Sarnic.Gorsel
 
         static void Siradaki(int i)
         {
-            if (i < Sahneler.Length)
+            if (i < (Gercek ? 1 : Sahneler.Length))
             {
                 SessionState.SetInt(Anahtar, i);
                 SessionState.SetBool(Anahtar + "bitti", false);
@@ -116,7 +159,7 @@ namespace Sarnic.Gorsel
             (kontroller as IDisposable)?.Dispose();
             kontroller = null;
             int i = SessionState.GetInt(Anahtar, -1);
-            Debug.Log($"[NISA] {Sahneler[i]} Play Mode Console hata sayısı: {hata}");
+            Debug.Log($"[NISA] {SahneAdi(i)} Play Mode Console hata sayısı: {hata}");
             if (hata > 0) SessionState.SetBool(Anahtar + "hata", true);
             SessionState.SetBool(Anahtar + "bitti", true);
             EditorApplication.ExitPlaymode();
@@ -376,8 +419,8 @@ namespace Sarnic.Gorsel
             var menu = ui.transform.Find("HorrorCanvas/Menu");
             Dogrula(!acilis.activeSelf && ui && !Bul<HorrorTestKeys>() &&
                 menu.GetComponent<CanvasGroup>().alpha == 1 &&
-                !menu.Find("StartButton").GetComponent<Button>().interactable,
-                "Açılış Zozan menüsüne geçiyor, test tuşları ve bağlı olmayan oynanış kapalı.");
+                menu.Find("StartButton").GetComponent<Button>().interactable == (GameManager.Instance != null),
+                "Açılış ekip menüsüne geçiyor ve test tuşları kapalı.");
         }
 
         static IEnumerator Ekip()

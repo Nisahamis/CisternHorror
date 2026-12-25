@@ -11,6 +11,14 @@ namespace Sarnic.Gorsel
         SarnicAtmosfer atmosfer;
         SpriteRenderer cizim;
 
+        public void VaryantAta(Sprite bronz, Sprite kok, Sprite heykel)
+        {
+            eski = bronz;
+            unutulmus = kok;
+            lanetli = heykel;
+            if (cizim) Goster(atmosfer ? atmosfer.tema : SarnicAtmosfer.Tema.Eski);
+        }
+
         void OnEnable()
         {
             cizim = GetComponent<SpriteRenderer>();

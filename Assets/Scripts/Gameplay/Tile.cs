@@ -33,6 +33,9 @@ namespace Sarnic
         Vector3 baseScale, basePos;
         Color baseTint;
         int baseOrder;
+        Sprite normal, pressed, submerged;
+        static readonly int MaterialTint = Shader.PropertyToID("_Color");
+        MaterialPropertyBlock flashProperties;
         float alpha = 1f, glow;
         Coroutine anim, flashAnim;
 
@@ -46,6 +49,7 @@ namespace Sarnic
         {
             Row = row; Column = column; TileColor = color; IsSafe = safe;
             if (sprite != null) sr.sprite = sprite;
+            normal = sr.sprite;
             baseTint = tint;
             baseScale = transform.localScale;
             basePos = transform.localPosition;
@@ -64,9 +68,17 @@ namespace Sarnic
             transform.localScale = baseScale;
             transform.localPosition = basePos;
             sr.sortingOrder = baseOrder;
+            if (flashProperties != null) sr.SetPropertyBlock(null);
             sr.enabled = true;
+            if (normal) sr.sprite = normal;
             col.enabled = true;
             ApplyColor();
+        }
+
+        public void SetStateSprites(Sprite press, Sprite sink)
+        {
+            pressed = press;
+            submerged = sink;
         }
 
         public void Press() => Play(PressRoutine());
@@ -105,6 +117,7 @@ namespace Sarnic
 
         IEnumerator PressRoutine()
         {
+            if (pressed) sr.sprite = pressed;
             for (float t = 0; t < 1f; t += Time.deltaTime / pressDuration)
             {
                 transform.localScale = baseScale * (1f - (1f - pressScale) * Mathf.Sin(t * Mathf.PI));
@@ -116,6 +129,7 @@ namespace Sarnic
 
         IEnumerator ShakeRoutine()
         {
+            if (pressed) sr.sprite = pressed;
             for (float t = 0; t < shakeDuration; t += Time.deltaTime)
             {
                 transform.localPosition = basePos + (Vector3)(Random.insideUnitCircle * shakeStrength);
@@ -128,6 +142,7 @@ namespace Sarnic
         IEnumerator SinkRoutine(float delay)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (submerged) sr.sprite = submerged;
             GameEvents.RaiseTileSank(this);
             for (float t = 0; t < 1f; t += Time.deltaTime / sinkDuration)
             {
@@ -144,6 +159,7 @@ namespace Sarnic
         IEnumerator FlashRoutine(float duration)
         {
             sr.sortingOrder = flashSortingOrder;
+            flashProperties ??= new MaterialPropertyBlock();
             float rise = Mathf.Min(0.1f, duration * 0.25f), fall = Mathf.Min(0.15f, duration * 0.35f);
             float hold = Mathf.Max(0f, duration - rise - fall);
             for (float t = 0; t < duration; t += Time.deltaTime)
@@ -152,11 +168,15 @@ namespace Sarnic
                 glow = Mathf.Clamp01(glow);
                 transform.localScale = baseScale * Mathf.Lerp(1f, flashScale, glow);
                 ApplyColor();
+                float brightness = 1 + glow * .75f;
+                flashProperties.SetColor(MaterialTint, new Color(brightness, brightness, brightness, 1));
+                sr.SetPropertyBlock(flashProperties);
                 yield return null;
             }
             glow = 0f;
             transform.localScale = baseScale;
             sr.sortingOrder = baseOrder;
+            sr.SetPropertyBlock(null);
             ApplyColor();
             flashAnim = null;
         }

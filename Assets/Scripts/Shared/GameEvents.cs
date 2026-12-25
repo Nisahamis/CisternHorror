@@ -45,6 +45,7 @@ namespace CisternHorror
 
         /// <summary>Ölüm ekranında "TEKRAR DENE"ye basıldı: oynanış bölümü sıfırlayıp LevelStarted göndermeli.</summary>
         public static event Action RestartRequested;
+        public static event Action NextLevelRequested;
 
         /// <summary>"ANA MENÜ"ye basıldı: oynanış bölümü durdurmalı, StartGameRequested gelince 1. bölümden başlamalı.</summary>
         public static event Action ReturnToMenuRequested;
@@ -63,6 +64,7 @@ namespace CisternHorror
         public static void RaiseLevelCompleted(int level) => LevelCompleted?.Invoke(level);
         public static void RaiseStartGameRequested() => StartGameRequested?.Invoke();
         public static void RaiseRestartRequested() => RestartRequested?.Invoke();
+        public static void RaiseNextLevelRequested() => NextLevelRequested?.Invoke();
         public static void RaiseReturnToMenuRequested() => ReturnToMenuRequested?.Invoke();
 
         public static void RaisePauseChanged(bool paused)
@@ -85,6 +87,7 @@ namespace CisternHorror
             LevelCompleted = null;
             StartGameRequested = null;
             RestartRequested = null;
+            NextLevelRequested = null;
             ReturnToMenuRequested = null;
             PauseChanged = null;
             IsPaused = false;

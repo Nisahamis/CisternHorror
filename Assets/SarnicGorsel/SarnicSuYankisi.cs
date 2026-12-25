@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Sarnic.Gorsel
 {
+    using GameEvents = CisternHorror.GameEvents;
     // Shared world-space pool for water detail. Only the active rings tick.
     public sealed class SarnicSuYankisi : MonoBehaviour
     {
