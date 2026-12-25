@@ -9,15 +9,32 @@ using UnityEngine.TestTools;
 public class SarnicSmokeTests
 {
     GameManager gm;
+    Scene fixture, previous;
 
     IEnumerator LoadGame()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Game");
+        previous = SceneManager.GetActiveScene();
+        fixture = SceneManager.CreateScene("Sarnıç Geçici Oynanış Provası");
+        SceneManager.SetActiveScene(fixture);
+        var camera = new GameObject("Prova Kamerası").AddComponent<CameraFollow>();
+        camera.transform.position = new Vector3(0, 0, -10);
+        var root = new GameObject("Prova Oynanışı");
+        root.SetActive(false);
+        gm = root.AddComponent<GameManager>();
+        gm.cameraFollow = camera;
+        root.SetActive(true);
         yield return null;
         yield return null;
-        gm = GameManager.Instance;
         Assert.IsNotNull(gm, "GameManager yok");
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        Time.timeScale = 1f;
+        if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+        if (fixture.IsValid() && fixture.isLoaded) yield return SceneManager.UnloadSceneAsync(fixture);
     }
 
     IEnumerator WaitFor(Func<bool> cond, float timeout, string what)

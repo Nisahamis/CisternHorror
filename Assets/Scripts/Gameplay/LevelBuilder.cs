@@ -70,6 +70,7 @@ namespace Sarnic
         public int LastRow => Rows.Count - 1;
         /// <summary>Bölümün kapladığı alan (kamera sınırları için).</summary>
         public Rect Bounds { get; private set; }
+        public Transform LevelRoot => root;
 
         Transform root;
         readonly List<Vector2> tilePositions = new List<Vector2>();
@@ -192,10 +193,9 @@ namespace Sarnic
                     if (columnRow)
                     {
                         Vector2 colPos = center + outward * columnOffset;
-                        if (IsClear(colPos, minDistanceToTiles))
+                        if (IsClear(colPos, minDistanceToTiles) && (!placeColumns || PlaceColumn(colPos, origin)))
                         {
                             ColumnPositions.Add(colPos);
-                            if (placeColumns) PlaceColumn(colPos, origin);
                             AddPoint(colPos + outward * behindColumn, SpawnPointType.Column, r, -outward, dark);
                         }
                     }
@@ -229,12 +229,32 @@ namespace Sarnic
             return true;
         }
 
-        void PlaceColumn(Vector2 worldPos, Vector2 origin)
+        bool PlaceColumn(Vector2 worldPos, Vector2 origin)
         {
             GameObject col = columnPrefab != null
                 ? Instantiate(columnPrefab, root)
                 : Placeholder.CreateSprite("Column", root, Placeholder.Square, new Color(0.22f, 0.22f, 0.24f), new Vector2(0.7f, 0.7f), 2).gameObject;
             col.transform.localPosition = worldPos - origin;
+            return columnPrefab == null || KeepClearOfTiles(col);
+        }
+
+        /// <summary>Bir dekorun görüntüsü oynanabilir tuşla çakışıyorsa dekoru kaldırır.</summary>
+        public bool KeepClearOfTiles(GameObject decoration)
+        {
+            foreach (var decorativeSprite in decoration.GetComponentsInChildren<SpriteRenderer>())
+            {
+                var area = decorativeSprite.bounds;
+                area.Expand(0.12f);
+                foreach (var row in Rows)
+                    foreach (var tile in row)
+                        if (tile.TryGetComponent<SpriteRenderer>(out var tileSprite) && area.Intersects(tileSprite.bounds))
+                        {
+                            decoration.SetActive(false);
+                            Destroy(decoration);
+                            return false;
+                        }
+            }
+            return true;
         }
 
         Tile CreateTile(int r, int c, bool horizontal)
@@ -276,7 +296,11 @@ namespace Sarnic
             SpawnPoints.Clear();
             tilePositions.Clear();
             Exit = null;
-            if (root != null) Destroy(root.gameObject);
+            if (root != null)
+            {
+                root.gameObject.SetActive(false);
+                Destroy(root.gameObject);
+            }
             root = null;
         }
 

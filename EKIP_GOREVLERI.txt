@@ -1,0 +1,29 @@
+SARNIÇ — EKİP GÖREVLERİ
+
+Kaynak: Nisahamis/CisternHorror. Ekip katkıları entegrasyon/nisa-gorsel geçmişinde izlenebilir.
+Bu belge, tamamlandığı kaynak kodu ve GitHub geçmişinden doğrulanabilen işleri listeler.
+
+Nisa Hamiş | Görsel tasarım, entegrasyon ve teslim
+- Modüler gotik sarnıç çevresini, üç atmosferin görsel katmanlarını, su ve yansımaları, renkli mekanik platformları ve çıkış görsellerini projeye ekledi.
+- Fenerci’nin görsel ve animasyon akışını, açılış ile menülerin görsel düzenini ve Unity prova sahnelerini hazırladı. Görselleri ekip sistemlerine bağladı ve performans düzenlemelerini kaydetti.
+- Birleşik SampleScene akışının, kullanıcı testi sonrası düzenlemelerin ve Android başlatıcı ayarlarının teslim commit’leri Nisa’nın dalında bulunuyor. Kapsama arayüz düzeni, devam kaydı, rota gösterim temposu ve SARNIÇ uygulama adı giriyor.
+Kanıt: d5a7888, d0bf0e4, f561328, 159e873, 6b1a783, eaa3b56, 5db7eee, 8d31a50.
+https://github.com/Nisahamis/CisternHorror/tree/gorsel-tasarim
+
+Yeliz Nur Toğantimür | Oynanış ve algoritmik bölüm üretimi
+- Değişen zorlukta parkurları, ikili ve üçlü platform sıralarını, dönüşlü koridorları, güvenli rotanın oluşturulmasını ve rota gösterimi için kamera takibini geliştirdi.
+- Dokunarak hedef seçme ve zıplama, doğru ve yanlış platform tepkileri, su zamanlayıcısı, ölüm, aynı parkurda yeniden deneme ve bölüm geçişi akışını ekledi.
+- Oynanış olaylarını ortak ekip köprüsüne bağladı ve suyun başlangıç seviyesini sıfıra ayarladı.
+Kanıt: 565abe5, 4a3a83c. PR #2, entegrasyon dalına a150360 ile alındı.
+https://github.com/Nisahamis/CisternHorror/pull/2
+
+Zozan Ucar | Korku, ses ve işlevsel arayüz
+- Canavar ve göz olaylarını, saldırı akışını, artan korku yoğunluğunu, kamera sarsıntısını ve Android titreşim çağrılarını geliştirdi.
+- Su ambiyansı ve damla, kalp atışı, platform ve canavar efektleri için ses sistemini ve kodla üretilen geçici sesleri ekledi.
+- İşlevsel ana menü, HUD, duraklatma, ses aç/kapat, ölüm ve tekrar deneme akışını, ilk ilerleme ve rekor altyapısını hazırladı.
+Kanıt: 07c2833, cf3706b. PR #1’in commit’leri entegrasyon dalında yer alıyor.
+https://github.com/Nisahamis/CisternHorror/pull/1
+
+Üretim beyanı
+Commit yazarlığı, her görselin veya sesin elle üretildiğini kanıtlamaz. Prototip içerikler, Codex desteği ve Unity kaynakları CREDITS.txt dosyasında belirtilir.
+Fiziksel Android telefon testini proje sahibi Nisa Hamiş gerçekleştirdi ve başarılı olduğunu bildirdi.

@@ -33,13 +33,6 @@ public static class SarnicSceneSetup
         game.AddComponent<MonsterPresencePlaceholder>();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
-        // Ekibin sahnelerini koru, bizimkini listede yoksa sona ekle.
-        var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        if (!scenes.Exists(s => s.path == ScenePath))
-        {
-            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
         AssetDatabase.SaveAssets();
         Debug.Log("[Sarnic] Test sahnesi hazır: " + ScenePath);
     }

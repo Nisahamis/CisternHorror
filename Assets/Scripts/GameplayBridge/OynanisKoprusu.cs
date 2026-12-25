@@ -1,3 +1,5 @@
+using System.Collections;
+using CisternHorror.KorkuArayuz;
 using Sarnic;
 using UnityEngine;
 using Oynanis = Sarnic.GameEvents;
@@ -26,12 +28,15 @@ namespace CisternHorror
         {
             gm = GetComponent<GameManager>();
             gm.startOnPlay = !waitForMenu;
+            gm.ResumeProgress = waitForMenu;
+            gm.LevelTitle = ShowLevelTitle;
             gm.autoRestartAfterDeath = false; // ölümden sonra TEKRAR DENE beklenir
-            // autoNextLevel açık kalır: ortak olaylarda "sonraki bölüm" isteği yok.
+            gm.autoNextLevel = false;
 
             // Arayüz -> oynanış
             GameEvents.StartGameRequested += OnStartGame;
             GameEvents.RestartRequested += OnRestart;
+            GameEvents.NextLevelRequested += OnNext;
             GameEvents.ReturnToMenuRequested += OnReturnToMenu;
             GameEvents.PauseChanged += OnPauseChanged;
 
@@ -48,6 +53,7 @@ namespace CisternHorror
         {
             GameEvents.StartGameRequested -= OnStartGame;
             GameEvents.RestartRequested -= OnRestart;
+            GameEvents.NextLevelRequested -= OnNext;
             GameEvents.ReturnToMenuRequested -= OnReturnToMenu;
             GameEvents.PauseChanged -= OnPauseChanged;
 
@@ -62,18 +68,16 @@ namespace CisternHorror
         // ---- Arayüz -> oynanış ----
 
         void OnStartGame() => gm.StartGame();
+        static IEnumerator ShowLevelTitle(int level)
+        {
+            if (HorrorUI.Instance) yield return HorrorUI.Instance.ShowLevelTitle(level);
+        }
         void OnRestart() => gm.RestartAttempt();
+        void OnNext() => gm.NextLevel();
         void OnPauseChanged(bool paused) => gm.SetPaused(paused);
 
         // Bölümü olduğu yerde durdurur: rota gösterimi, bölüm geçişi, su ve dokunma.
-        void OnReturnToMenu()
-        {
-            gm.StopAllCoroutines();
-            gm.cameraFollow.StopMove();
-            gm.player.CancelJump();
-            gm.player.InputEnabled = false;
-            gm.water.Running = false;
-        }
+        void OnReturnToMenu() => gm.ReturnToMenu();
 
         // ---- Oynanış -> korku/arayüz ----
 

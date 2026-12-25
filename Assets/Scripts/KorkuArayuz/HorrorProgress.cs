@@ -10,25 +10,45 @@ namespace CisternHorror.KorkuArayuz
     {
         const string BestLevelKey = "CisternHorror.BestLevel";
         const string MutedKey = "CisternHorror.Muted";
+        static bool preview;
+        static int previewBest;
+        static bool previewMuted;
 
         /// <summary>Ulaşılan en yüksek bölüm. Hiç oynanmadıysa 0.</summary>
-        public static int BestLevel => PlayerPrefs.GetInt(BestLevelKey, 0);
+        public static int BestLevel => preview ? previewBest : PlayerPrefs.GetInt(BestLevelKey, 0);
+
+        internal static void UsePreviewData(bool enabled)
+        {
+            preview = enabled;
+            previewBest = 0;
+            previewMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
+        }
 
         public static void RecordLevel(int level)
         {
             if (level <= BestLevel)
                 return;
+            if (preview)
+            {
+                previewBest = level;
+                return;
+            }
             PlayerPrefs.SetInt(BestLevelKey, level);
             PlayerPrefs.Save();
         }
 
         public static bool Muted
         {
-            get => PlayerPrefs.GetInt(MutedKey, 0) == 1;
+            get => preview ? previewMuted : PlayerPrefs.GetInt(MutedKey, 0) == 1;
             set
             {
-                PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
-                PlayerPrefs.Save();
+                if (preview)
+                    previewMuted = value;
+                else
+                {
+                    PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
+                    PlayerPrefs.Save();
+                }
                 ApplyVolume();
             }
         }

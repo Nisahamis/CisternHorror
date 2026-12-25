@@ -65,10 +65,10 @@ namespace Sarnic
         }
 
         /// <summary>Işıklar titreyerek söner (oyun başlangıcı).</summary>
-        public Coroutine LightsOut()
+        public Coroutine LightsOut(float durationScale = 1f)
         {
             if (anim != null) StopCoroutine(anim);
-            anim = StartCoroutine(LightsOutRoutine());
+            anim = StartCoroutine(LightsOutRoutine(lightsOutSeconds * durationScale));
             return anim;
         }
 
@@ -92,10 +92,10 @@ namespace Sarnic
             anim = null;
         }
 
-        IEnumerator LightsOutRoutine()
+        IEnumerator LightsOutRoutine(float seconds)
         {
             float start = Darkness;
-            float step = lightsOutSeconds / 5f;
+            float step = seconds / 5f;
             Apply(1f); yield return new WaitForSeconds(step * 0.5f);
             Apply(start); yield return new WaitForSeconds(step);
             Apply(1f); yield return new WaitForSeconds(step * 0.4f);

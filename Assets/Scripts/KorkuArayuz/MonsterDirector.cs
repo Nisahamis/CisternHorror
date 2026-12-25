@@ -1,4 +1,5 @@
 using System.Collections;
+using Sarnic.Gorsel;
 using UnityEngine;
 
 namespace CisternHorror.KorkuArayuz
@@ -23,6 +24,7 @@ namespace CisternHorror.KorkuArayuz
         bool playing;
         float fear;             // bölümle artan korku, 0-1
         float nextGlimpse;
+        SarnicGozYuvasi lastEyeSocket;
 
         void Awake()
         {
@@ -58,7 +60,9 @@ namespace CisternHorror.KorkuArayuz
 
         void Update()
         {
-            if (playing && fear > 0f && Time.time >= nextGlimpse)
+            var oyun = Sarnic.GameManager.Instance;
+            if (playing && fear > 0f && Time.time >= nextGlimpse &&
+                (!oyun || oyun.State == Sarnic.GameState.Playing))
                 StartGlimpse();
         }
 
@@ -70,7 +74,11 @@ namespace CisternHorror.KorkuArayuz
             ScheduleGlimpse();
         }
 
-        void OnLevelCompleted(int level) => playing = false;
+        void OnLevelCompleted(int level)
+        {
+            playing = false;
+            HideAll();
+        }
 
         void OnReturnToMenu()
         {
@@ -82,11 +90,13 @@ namespace CisternHorror.KorkuArayuz
         void ScheduleGlimpse() =>
             nextGlimpse = Time.time + Mathf.Lerp(24f, 6f, fear) * Random.Range(0.9f, 1.4f);
 
-        void StartGlimpse()
+        internal void ShowPreviewGlimpse(float seconds) => StartGlimpse(seconds);
+
+        void StartGlimpse(float seconds = 1.55f)
         {
             if (glimpseRoutine != null)
                 StopCoroutine(glimpseRoutine);
-            glimpseRoutine = StartCoroutine(Glimpse());
+            glimpseRoutine = StartCoroutine(Glimpse(seconds));
             ScheduleGlimpse();
         }
 
@@ -122,7 +132,7 @@ namespace CisternHorror.KorkuArayuz
                 eyes.gameObject.SetActive(false);
         }
 
-        IEnumerator Glimpse()
+        IEnumerator Glimpse(float seconds)
         {
             var cam = Camera.main;
             if (cam == null)
@@ -135,11 +145,21 @@ namespace CisternHorror.KorkuArayuz
             var center = cam.transform.position;
             eyes.transform.position = new Vector3(center.x + side * halfWidth * 0.75f, center.y + halfHeight * Random.Range(-0.7f, 0.4f), 0f);
             eyes.transform.localScale = Vector3.one * halfWidth * 0.35f;
+            var socket = SarnicGozYuvasi.Sec(cam, lastEyeSocket) ?? SarnicGozYuvasi.Sec(cam);
+            if (socket)
+            {
+                eyes.transform.position = socket.transform.position;
+                eyes.transform.localScale = Vector3.one * socket.Olcek;
+                eyes.sortingOrder = socket.CizimSirasi;
+            }
+            else
+                eyes.sortingOrder = SortingOrder;
+            lastEyeSocket = socket;
 
             HorrorAudio.Instance?.PlayDistantGrowl();
-            yield return FadeSprite(eyes, 0f, 1f, 0.35f);
-            yield return new WaitForSeconds(0.7f);
-            yield return FadeSprite(eyes, 1f, 0f, 0.5f);
+            yield return FadeSprite(eyes, 0f, 1f, seconds * (0.35f / 1.55f));
+            yield return new WaitForSeconds(seconds * (0.7f / 1.55f));
+            yield return FadeSprite(eyes, 1f, 0f, seconds * (0.5f / 1.55f));
             eyes.gameObject.SetActive(false);
         }
 
@@ -150,7 +170,9 @@ namespace CisternHorror.KorkuArayuz
             playerPosition.z = 0f;
 
             // Ölüm nedeni "arkadan gelen canavar" ise aşağıdan uzaktan, "boğulma" ise ayağın dibinden çıkar.
-            var start = playerPosition + Vector3.down * size * (cause == DeathCause.Drowned ? 0.6f : 1.2f);
+            var game = Sarnic.GameManager.Instance;
+            Vector3 behind = game && game.cameraFollow ? -(Vector3)game.cameraFollow.LookDirection : Vector3.down;
+            var start = playerPosition + (cause == DeathCause.Drowned ? Vector3.down * .6f : behind * 1.2f) * size;
             float approach = cause == DeathCause.Drowned ? 0.5f : 0.8f;
 
             monster = Prepare(monster, monsterSprite, "Monster");
