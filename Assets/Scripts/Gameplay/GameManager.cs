@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Sarnic
 {
-    public enum GameState { Preview, Playing, Busy, Dead, LevelComplete, Paused, Menu }
+    public enum GameState { Preview, Playing, Busy, Dead, LevelComplete, Paused, Menu, LevelOpening }
 
     /// <summary>
     /// Oyunun beyni: bölüm üretir, rotayı gösterir, ışıkları söndürür, doğru/yanlış tuşu kontrol eder,
@@ -35,6 +35,10 @@ namespace Sarnic
 
         [Header("Rota gösterimi")]
         public bool showRoutePreview = true;
+        [Range(.25f, 2f), Tooltip("Kamera, parlamalar ve rota geçişlerinin süre çarpanı. 1 önceki tempodur.")]
+        public float previewDurationScale = .62f;
+        [Min(.05f), Tooltip("Karanlık satırlarda bile doğru tuşun görünür kalacağı asgari süre.")]
+        public float previewMinimumFlash = .16f;
         public float previewStartDelay = 0.6f;
         [Tooltip("Parlamadan sonra kamera bir sonraki satıra geçmeden önceki kısa bekleme.")]
         public float previewGapAfterFlash = 0.1f;
@@ -44,6 +48,7 @@ namespace Sarnic
         public float previewScareSlotChance = 0.5f;
         public float previewBlackoutSeconds = 0.35f;
         public float previewBlackHoldSeconds = 0.3f;
+        [Min(0f)] public float previewExitHoldSeconds = .3f;
         [Tooltip("Başlangıca döndükten sonra ışıklar sönmeden önceki bekleme.")]
         public float pauseBeforeLightsOut = 0.4f;
         [Tooltip("Bu kadar ölümden sonra rota bir kez daha gösterilir. 0 = hiç.")]
@@ -88,8 +93,14 @@ namespace Sarnic
             CurrentLevel == null ? 0f : Mathf.Clamp01(CurrentLevel.scareIntensity + (Mistakes > 0 ? scareBoostAfterMistake : 0f));
 
         const string BestKey = "Sarnic_BestLevel";
+        const string CheckpointKey = "Sarnic_CurrentLevel";
+#if UNITY_EDITOR
+        public static string EditorSavePrefix { get; set; } = "";
+#endif
         /// <summary>Tamamlanan en yüksek bölüm (kişisel rekor).</summary>
-        public static int BestLevel => PlayerPrefs.GetInt(BestKey, 0);
+        public static int BestLevel => PlayerPrefs.GetInt(SaveKey(BestKey), 0);
+        public bool ResumeProgress { get; set; }
+        public Func<int, IEnumerator> LevelTitle { get; set; }
 
         Vector3 lastSafePosition;
         int lastSafeRow;
@@ -117,8 +128,13 @@ namespace Sarnic
             if (startOnPlay) StartLevel(startLevel);
         }
 
-        /// <summary>Menüdeki "Başla" butonu için: ilk bölümü üretir ve başlatır.</summary>
-        public void StartGame() => StartLevel(startLevel);
+        /// <summary>Menüdeki "Başla" ile kayıtlı bölümü başlangıcından açar.</summary>
+        public void StartGame()
+        {
+            if (State != GameState.Menu) return;
+            int level = ResumeProgress ? Mathf.Max(startLevel, BestLevel + 1) : startLevel;
+            OpenLevel((ResumeProgress ? LoadCheckpoint() : null) ?? GenerateLevel(level));
+        }
 
         public void ReturnToMenu()
         {
@@ -144,22 +160,69 @@ namespace Sarnic
         // ---------------- Bölüm akışı ----------------
 
         /// <summary>Yeni bir bölüm üretir, rotayı gösterir ve başlatır.</summary>
-        public void StartLevel(int levelNumber)
+        public void StartLevel(int levelNumber) => OpenLevel(GenerateLevel(levelNumber));
+
+        LevelData GenerateLevel(int level)
+        {
+            int seed = randomSeed ? UnityEngine.Random.Range(int.MinValue, int.MaxValue) : fixedSeed + level;
+            return LevelGenerator.Generate(level, seed, difficulty);
+        }
+
+        static string SaveKey(string name)
+        {
+#if UNITY_EDITOR
+            return EditorSavePrefix + name;
+#else
+            return name;
+#endif
+        }
+
+        static LevelData LoadCheckpoint()
+        {
+            string json = PlayerPrefs.GetString(SaveKey(CheckpointKey));
+            if (string.IsNullOrEmpty(json)) return null;
+            try
+            {
+                var level = JsonUtility.FromJson<LevelData>(json);
+                if (level == null || level.levelNumber <= 0 || level.rows == null || level.rows.Count == 0)
+                    return null;
+                foreach (var row in level.rows)
+                    if (row?.colors == null || row.Count is not (2 or 3) ||
+                        row.safeIndex < 0 || row.safeIndex >= row.Count)
+                        return null;
+                return level;
+            }
+            catch (ArgumentException) { return null; }
+        }
+
+        void OpenLevel(LevelData level)
         {
             StopPending();
-            int seed = randomSeed ? UnityEngine.Random.Range(int.MinValue, int.MaxValue) : fixedSeed + levelNumber;
-            CurrentLevel = LevelGenerator.Generate(levelNumber, seed, difficulty);
-            builder.Build(CurrentLevel);
+            SetState(GameState.LevelOpening);
+            CurrentLevel = level;
+            if (ResumeProgress)
+            {
+                string checkpoint = JsonUtility.ToJson(level);
+                if (PlayerPrefs.GetString(SaveKey(CheckpointKey)) != checkpoint)
+                {
+                    PlayerPrefs.SetString(SaveKey(CheckpointKey), checkpoint);
+                    PlayerPrefs.Save();
+                }
+            }
+            builder.Build(level);
             cameraFollow.SetBounds(builder.Bounds);
             Attempt = 0;
             DeathsSincePreview = 0;
-            GameEvents.RaiseLevelStarted(levelNumber);
-            BeginAttempt(showRoutePreview, false);
+            GameEvents.RaiseLevelStarted(level.levelNumber);
+            BeginAttempt(showRoutePreview, false, showTitle: LevelTitle != null);
         }
 
         public void NextLevel()
         {
-            if (State == GameState.LevelComplete) StartLevel(LevelNumber + 1);
+            if (State != GameState.LevelComplete) return;
+            int next = LevelNumber + 1;
+            var checkpoint = ResumeProgress ? LoadCheckpoint() : null;
+            OpenLevel(checkpoint != null && checkpoint.levelNumber == next ? checkpoint : GenerateLevel(next));
         }
 
         /// <summary>
@@ -174,7 +237,7 @@ namespace Sarnic
             BeginAttempt(replay, replay);
         }
 
-        void BeginAttempt(bool preview, bool replay)
+        void BeginAttempt(bool preview, bool replay, bool showTitle = false)
         {
             Attempt++;
             Mistakes = 0;
@@ -191,7 +254,9 @@ namespace Sarnic
             fader.FadeTo(0f, transitionFadeSeconds);
             GameEvents.RaiseAttemptStarted(Attempt);
 
-            if (preview)
+            if (showTitle)
+                pending = StartCoroutine(Opening(preview));
+            else if (preview)
             {
                 DeathsSincePreview = 0;
                 pending = StartCoroutine(RoutePreview(replay));
@@ -203,51 +268,67 @@ namespace Sarnic
             }
         }
 
+        IEnumerator Opening(bool preview)
+        {
+            darkness.SetInstant(darkness.previewDarkness);
+            yield return LevelTitle(LevelNumber);
+            if (preview) yield return RoutePreview(false);
+            else
+            {
+                darkness.SetInstant(1f);
+                pending = null;
+                StartPlay();
+            }
+        }
+
         IEnumerator RoutePreview(bool replay)
         {
             SetState(GameState.Preview);
             darkness.follow = cameraFollow.transform;
             darkness.SetInstant(darkness.previewDarkness);
             GameEvents.RaiseRoutePreviewStarted(replay);
-            yield return new WaitForSeconds(previewStartDelay);
+            float pace = Mathf.Clamp(previewDurationScale, .25f, 2f);
+            float cameraSeconds = CurrentLevel.previewSecondsPerRow * pace;
+            yield return new WaitForSeconds(previewStartDelay * pace);
 
             for (int r = 0; r < builder.Rows.Count; r++)
             {
                 Vector3 center = builder.RowCenters[r];
-                yield return cameraFollow.MoveTo(center, CurrentLevel.previewSecondsPerRow);
+                yield return cameraFollow.MoveTo(center, cameraSeconds);
 
                 Tile safe = builder.Rows[r][CurrentLevel.rows[r].safeIndex];
-                float flash = CurrentLevel.FlashSecondsFor(r);
+                float flash = Mathf.Max(previewMinimumFlash, CurrentLevel.FlashSecondsFor(r) * pace);
                 safe.Flash(flash);
                 GameEvents.RaiseSafeTileRevealed(safe);
-                yield return new WaitForSeconds(flash + previewGapAfterFlash);
+                yield return new WaitForSeconds(flash + previewGapAfterFlash * pace);
 
                 // Korku anı sadece iki parlama arasında: rota bilgisini asla örtmez.
                 bool slot = r < builder.LastRow && previewScareSlotSeconds > 0f &&
                             UnityEngine.Random.value < previewScareSlotChance * CurrentLevel.scareIntensity;
                 if (slot)
                 {
-                    GameEvents.RaisePreviewScareSlot(center, r, previewScareSlotSeconds);
-                    yield return new WaitForSeconds(previewScareSlotSeconds);
+                    float scareSeconds = previewScareSlotSeconds * pace;
+                    GameEvents.RaisePreviewScareSlot(center, r, scareSeconds);
+                    yield return new WaitForSeconds(scareSeconds);
                 }
             }
 
-            yield return cameraFollow.MoveTo(builder.Exit.LandingPosition, CurrentLevel.previewSecondsPerRow);
-            yield return new WaitForSeconds(0.3f);
+            yield return cameraFollow.MoveTo(builder.Exit.LandingPosition, cameraSeconds);
+            yield return new WaitForSeconds(previewExitHoldSeconds * pace);
 
             // Ekran kararır, kamera başlangıca döner.
-            yield return fader.FadeTo(1f, previewBlackoutSeconds);
+            yield return fader.FadeTo(1f, previewBlackoutSeconds * pace);
             cameraFollow.LookDirection = builder.DirectionAfter(-1);
             cameraFollow.Snap();
             darkness.follow = player.transform;
-            yield return new WaitForSeconds(previewBlackHoldSeconds);
-            yield return fader.FadeTo(0f, previewBlackoutSeconds);
+            yield return new WaitForSeconds(previewBlackHoldSeconds * pace);
+            yield return fader.FadeTo(0f, previewBlackoutSeconds * pace);
             GameEvents.RaiseRoutePreviewEnded();
 
             // Işıklar söner, su yükselmeye başlar, kontrol açılır.
-            yield return new WaitForSeconds(pauseBeforeLightsOut);
+            yield return new WaitForSeconds(pauseBeforeLightsOut * pace);
             GameEvents.RaiseLightsOut();
-            yield return darkness.LightsOut();
+            yield return darkness.LightsOut(pace);
 
             pending = null;
             StartPlay();
@@ -311,11 +392,14 @@ namespace Sarnic
             water.Running = false;
             SetState(GameState.LevelComplete);
             darkness.FadeTo(0f, 0.6f); // çıkışın ışığı
-            if (LevelNumber > BestLevel)
+            bool bestChanged = LevelNumber > BestLevel;
+            if (bestChanged) PlayerPrefs.SetInt(SaveKey(BestKey), LevelNumber);
+            if (ResumeProgress)
             {
-                PlayerPrefs.SetInt(BestKey, LevelNumber);
-                PlayerPrefs.Save();
+                var next = GenerateLevel(LevelNumber + 1);
+                PlayerPrefs.SetString(SaveKey(CheckpointKey), JsonUtility.ToJson(next));
             }
+            if (bestChanged || ResumeProgress) PlayerPrefs.Save();
             GameEvents.RaiseLevelCompleted(LevelNumber);
             if (autoNextLevel) pending = StartCoroutine(FadeThen(levelCompleteDelay, NextLevel));
         }

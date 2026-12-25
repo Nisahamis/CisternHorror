@@ -1,3 +1,5 @@
+using System.Collections;
+using CisternHorror.KorkuArayuz;
 using Sarnic;
 using UnityEngine;
 using Oynanis = Sarnic.GameEvents;
@@ -26,6 +28,8 @@ namespace CisternHorror
         {
             gm = GetComponent<GameManager>();
             gm.startOnPlay = !waitForMenu;
+            gm.ResumeProgress = waitForMenu;
+            gm.LevelTitle = ShowLevelTitle;
             gm.autoRestartAfterDeath = false; // ölümden sonra TEKRAR DENE beklenir
             gm.autoNextLevel = false;
 
@@ -64,6 +68,10 @@ namespace CisternHorror
         // ---- Arayüz -> oynanış ----
 
         void OnStartGame() => gm.StartGame();
+        static IEnumerator ShowLevelTitle(int level)
+        {
+            if (HorrorUI.Instance) yield return HorrorUI.Instance.ShowLevelTitle(level);
+        }
         void OnRestart() => gm.RestartAttempt();
         void OnNext() => gm.NextLevel();
         void OnPauseChanged(bool paused) => gm.SetPaused(paused);

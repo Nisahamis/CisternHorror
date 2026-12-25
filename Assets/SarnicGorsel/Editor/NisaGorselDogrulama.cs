@@ -5,11 +5,13 @@ using System.IO;
 using System.Linq;
 using CisternHorror;
 using CisternHorror.KorkuArayuz;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -388,8 +390,11 @@ namespace Sarnic.Gorsel
                 float acildi = Time.realtimeSinceStartup + .30f;
                 while (Time.realtimeSinceStartup < acildi) yield return null;
                 var canvas = Bul<Canvas>();
+                bool dokunulur = canvas.name == "Acilis"
+                    ? canvas.TryGetComponent<SarnicKapakHareketi>(out _) && !canvas.GetComponentInChildren<Button>()
+                    : canvas.GetComponentInChildren<Selectable>() != null;
                 Dogrula(canvas.name == NisaGorselKurulum.Ekranlar[i] && canvas.GetComponent<CanvasScaler>() &&
-                    canvas.GetComponentsInChildren<Selectable>().Length > 0,
+                    dokunulur,
                     "UI prefab örneği: " + NisaGorselKurulum.Ekranlar[i]);
                 foreach (var boyut in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1440, 2960) })
                     Cek(canvas.name + "_" + boyut.x + "x" + boyut.y, kamera, boyut.x / 2, boyut.y / 2, canvas);
@@ -412,7 +417,7 @@ namespace Sarnic.Gorsel
             while (goz.color.a < .20f && Time.realtimeSinceStartup < gozuBekle) yield return null;
             Dogrula(goz.color.a >= .20f, "Sinematik açılışta uzaktaki gözler kısa süre belirdi.");
             Cek("SampleScene_goz", kamera, 540, 960, canvas);
-            acilis.transform.Find("GuvenliAlan/Basla").GetComponent<Button>().onClick.Invoke();
+            acilis.GetComponent<SarnicKapakHareketi>().OnPointerClick(new PointerEventData(EventSystem.current));
             float son = Time.realtimeSinceStartup + .75f;
             while (acilis.activeSelf && Time.realtimeSinceStartup < son) yield return null;
             var ui = Bul<HorrorUI>();
@@ -453,9 +458,9 @@ namespace Sarnic.Gorsel
                 var ayarlar = ekip.transform.Find("Ayarlar(Clone)");
                 Dogrula(ayarlar.gameObject.activeSelf, "Gotik ayarlar prefab'ı ekip menüsünden açılıyor.");
                 var sesDugmesi = ayarlar.Find("GuvenliAlan/SesAyarlari/Ses").GetComponent<Button>();
-                string etiket = sesDugmesi.GetComponentInChildren<Text>().text;
+                string etiket = sesDugmesi.GetComponentInChildren<TMP_Text>().text;
                 sesDugmesi.onClick.Invoke();
-                Dogrula(etiket != sesDugmesi.GetComponentInChildren<Text>().text, "Mevcut ses aç/kapat düğmesi ayarlara bağlı.");
+                Dogrula(etiket != sesDugmesi.GetComponentInChildren<TMP_Text>().text, "Mevcut ses aç/kapat düğmesi ayarlara bağlı.");
                 ayarlar.Find("GuvenliAlan/Geri").GetComponent<Button>().onClick.Invoke();
                 menu.Find("StartButton").GetComponent<Button>().onClick.Invoke();
                 var hud = kok.Find("HUD");

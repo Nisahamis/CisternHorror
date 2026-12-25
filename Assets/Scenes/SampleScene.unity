@@ -730,12 +730,15 @@ MonoBehaviour:
     firstMistakeSurge: 0.25
     darkZoneFlashMultiplier: 0.5
   showRoutePreview: 1
+  previewDurationScale: 0.62
+  previewMinimumFlash: 0.16
   previewStartDelay: 0.6
   previewGapAfterFlash: 0.1
   previewScareSlotSeconds: 0.5
   previewScareSlotChance: 0.5
   previewBlackoutSeconds: 0.35
   previewBlackHoldSeconds: 0.3
+  previewExitHoldSeconds: 0.3
   pauseBeforeLightsOut: 0.4
   routeReplayAfterDeaths: 3
   maxMistakes: 2

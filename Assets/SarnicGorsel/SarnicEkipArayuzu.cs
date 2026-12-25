@@ -1,5 +1,6 @@
 using CisternHorror;
 using CisternHorror.KorkuArayuz;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,10 +22,10 @@ namespace Sarnic.Gorsel
         static readonly Color Fildisi = new(.95f, .89f, .78f);
         static readonly Color Altin = new(.9f, .69f, .44f);
         GameObject ayarlar, sonuc, nasil;
-        Text ses, sonucBolum, sonucRekor;
+        TMP_Text ses, sonucBolum, sonucRekor;
         HorrorUI controller;
         Button basla, tekrar;
-        Text zamanYazisi;
+        TMP_Text zamanYazisi;
         int sonSure = -2;
 
         internal void Bagla(HorrorUI ui)
@@ -40,7 +41,7 @@ namespace Sarnic.Gorsel
             kok.GetComponent<CanvasScaler>().screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             ArkaPlan(menu, menuArkaPlani, .93f);
             ArkaPlan(olum, sonucArkaPlani, .77f);
-            var baslik = menu.Find("Title").GetComponent<Text>();
+            var baslik = menu.Find("Title").GetComponent<TMP_Text>();
             if (logo)
             {
                 baslik.enabled = false;
@@ -53,9 +54,9 @@ namespace Sarnic.Gorsel
                 resim.preserveAspect = true;
                 resim.raycastTarget = false;
             }
-            var alt = menu.Find("Subtitle").GetComponent<Text>();
+            var alt = menu.Find("Subtitle").GetComponent<TMP_Text>();
             alt.text = "Rotayı hatırla ve çıkışa ulaş.";
-            olum.Find("Title").GetComponent<Text>().color = Fildisi;
+            olum.Find("Title").GetComponent<TMP_Text>().color = Fildisi;
             foreach (var button in kok.GetComponentsInChildren<Button>(true)) PanelUygula(button);
             var hudPanel = new GameObject("NisaHudPanel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             hudPanel.transform.SetParent(hud, false);
@@ -67,18 +68,27 @@ namespace Sarnic.Gorsel
             kutu.pivot = new Vector2(0, 1);
             kutu.anchoredPosition = new Vector2(32, -34);
             kutu.sizeDelta = new Vector2(382, 103);
-            var bolum = hud.Find("Level").GetComponent<Text>();
-            bolum.fontSize = 45;
+            var bolum = hud.Find("Level").GetComponent<TMP_Text>();
+            var bolumKutusu = bolum.rectTransform;
+            bolumKutusu.SetParent(kutu, false);
+            bolumKutusu.anchorMin = Vector2.zero;
+            bolumKutusu.anchorMax = Vector2.one;
+            bolumKutusu.pivot = Vector2.one * .5f;
+            bolumKutusu.offsetMin = new Vector2(70, 19);
+            bolumKutusu.offsetMax = new Vector2(-70, -19);
+            bolum.alignment = TextAlignmentOptions.Midline;
+            bolum.textWrappingMode = TextWrappingModes.NoWrap;
+            SarnicTerminalYazi.Boyut(bolum, 22, 45);
             bolum.color = Fildisi;
             var suPaneli = hud.Find("WaterBar").GetComponent<Image>();
             suPaneli.rectTransform.sizeDelta = new Vector2(29, 575);
             suPaneli.color = new Color(.06f, .10f, .14f, .77f);
-            suPaneli.transform.Find("Label").GetComponent<Text>().fontSize = 29;
+            SarnicTerminalYazi.Boyut(suPaneli.transform.Find("Label").GetComponent<TMP_Text>(), 20, 29);
             if (GameManager.Instance)
             {
                 zamanYazisi = Instantiate(bolum, hud, false);
                 zamanYazisi.name = "Sure";
-                zamanYazisi.alignment = TextAnchor.MiddleCenter;
+                zamanYazisi.alignment = TextAlignmentOptions.Center;
                 var zaman = zamanYazisi.rectTransform;
                 zaman.anchorMin = zaman.anchorMax = zaman.pivot = new Vector2(.5f, 1);
                 zaman.anchoredPosition = new Vector2(0, -36);
@@ -88,11 +98,10 @@ namespace Sarnic.Gorsel
             basla = menu.Find("StartButton").GetComponent<Button>();
             tekrar = olum.Find("RetryButton").GetComponent<Button>();
             OynanisHazir(oynanisHazir, alt);
+            ((RectTransform)basla.transform).anchoredPosition = new Vector2(0, -235);
             var menuAyar = KopyaDugme(basla, menu, "Ayarlar", "AYARLAR", AyarlariAc);
             var rect = (RectTransform)menuAyar.transform;
             rect.anchoredPosition += Vector2.down * 160;
-            var best = (RectTransform)menu.Find("Best");
-            best.anchoredPosition += Vector2.down * 188;
             var pauseSes = duraklat.Find("SoundButton").GetComponent<Button>();
             var pauseAyar = KopyaDugme(pauseSes, duraklat, "Ayarlar", "AYARLAR", AyarlariAc);
             pauseSes.gameObject.SetActive(false);
@@ -105,7 +114,7 @@ namespace Sarnic.Gorsel
             for (int i = 0; i < panelKoku.childCount; i++) panelKoku.GetChild(i).gameObject.SetActive(false);
             var sesButonu = KopyaDugme(pauseSes, panelKoku, "Ses", "", SesiDegistir);
             ((RectTransform)sesButonu.transform).anchoredPosition = Vector2.zero;
-            ses = sesButonu.GetComponentInChildren<Text>(true);
+            ses = sesButonu.GetComponentInChildren<TMP_Text>(true);
             ayarlar.transform.Find("GuvenliAlan/Geri").GetComponent<Button>().onClick
                 .AddListener(() => ayarlar.SetActive(false));
 
@@ -116,7 +125,9 @@ namespace Sarnic.Gorsel
                 nasil.GetComponent<Canvas>().sortingOrder = 90;
                 var yardim = KopyaDugme(basla, menu, "NasilOynanir", "NASIL OYNANIR", () => nasil.SetActive(true));
                 ((RectTransform)yardim.transform).anchoredPosition += Vector2.down * 320;
-                best.anchoredPosition += Vector2.down * 94;
+                var yardimEtiketi = yardim.GetComponentInChildren<TMP_Text>();
+                yardimEtiketi.margin = new Vector4(18, 0, 18, 0);
+                SarnicTerminalYazi.Boyut(yardimEtiketi, 24, 50);
                 nasil.transform.Find("GuvenliAlan/Geri").GetComponent<Button>().onClick.AddListener(() => nasil.SetActive(false));
             }
 
@@ -124,32 +135,25 @@ namespace Sarnic.Gorsel
             sonuc.SetActive(false);
             sonuc.GetComponent<Canvas>().sortingOrder = 85;
             var alan = sonuc.transform.Find("GuvenliAlan");
-            sonucBolum = alan.Find("Sonuclar/Bolum/BolumDegeri").GetComponent<Text>();
-            sonucRekor = alan.Find("Sonuclar/Rekor/RekorDegeri").GetComponent<Text>();
+            sonucBolum = alan.Find("Sonuclar/Bolum/BolumDegeri").GetComponent<TMP_Text>();
+            sonucRekor = alan.Find("Sonuclar/Rekor/RekorDegeri").GetComponent<TMP_Text>();
             alan.Find("Sonuclar/Sure").gameObject.SetActive(false);
             var rekorAlani = (RectTransform)sonucRekor.transform.parent;
             rekorAlani.anchoredPosition = new Vector2(0, 15);
             rekorAlani.sizeDelta = new Vector2(730, 98);
-            sonucRekor.fontSize = 51;
-            sonucRekor.resizeTextMaxSize = 51;
+            SarnicTerminalYazi.Boyut(sonucRekor, 32, 51);
             var sonraki = alan.Find("Sonraki").GetComponent<Button>();
             sonraki.gameObject.SetActive(GameManager.Instance != null);
             sonraki.onClick.AddListener(GameEvents.RaiseNextLevelRequested);
             alan.Find("AnaMenu").GetComponent<Button>().onClick.AddListener(ui.ReturnToMenu);
 
-            if (acilis)
-            {
-                acilis.GetComponent<Canvas>().sortingOrder = 95;
-                var dugme = acilis.transform.Find("GuvenliAlan/Basla").GetComponent<Button>();
-                if (acilis.TryGetComponent<SarnicKapakHareketi>(out var hareket)) dugme.onClick.AddListener(hareket.Kapat);
-                else dugme.onClick.AddListener(() => acilis.SetActive(false));
-            }
+            if (acilis) acilis.GetComponent<Canvas>().sortingOrder = 95;
         }
 
         public void OynanisHazir(bool hazir) => OynanisHazir(hazir,
-            controller ? controller.transform.Find("HorrorCanvas/Menu/Subtitle").GetComponent<Text>() : null);
+            controller ? controller.transform.Find("HorrorCanvas/Menu/Subtitle").GetComponent<TMP_Text>() : null);
 
-        void OynanisHazir(bool hazir, Text alt)
+        void OynanisHazir(bool hazir, TMP_Text alt)
         {
             oynanisHazir = hazir;
             if (basla) basla.interactable = hazir;
@@ -192,7 +196,7 @@ namespace Sarnic.Gorsel
         {
             if (!zamanYazisi || !GameManager.Instance) return;
             var oyun = GameManager.Instance;
-            int sure = oyun.IsShowingRoute || oyun.CurrentLevel == null ? -1 : Mathf.CeilToInt(oyun.water.SecondsLeft);
+            int sure = !oyun.water.Running || oyun.CurrentLevel == null ? -1 : Mathf.CeilToInt(oyun.water.SecondsLeft);
             if (sure == sonSure) return;
             sonSure = sure;
             zamanYazisi.text = sure < 0 ? "—" : $"{sure / 60:00}:{sure % 60:00}";
@@ -220,6 +224,15 @@ namespace Sarnic.Gorsel
             PanelUygula(image, new Color(.88f, .77f, .71f));
             var outline = button.GetComponent<Outline>();
             if (outline) outline.enabled = false;
+            var etiket = button.GetComponentInChildren<TMP_Text>(true);
+            if (!string.IsNullOrEmpty(etiket.text))
+            {
+                etiket.alignment = TextAlignmentOptions.Midline;
+                etiket.textWrappingMode = TextWrappingModes.NoWrap;
+                etiket.rectTransform.offsetMin = new Vector2(88, 21);
+                etiket.rectTransform.offsetMax = new Vector2(-88, -21);
+                SarnicTerminalYazi.Boyut(etiket, 24, 55);
+            }
             var renkler = button.colors;
             renkler.highlightedColor = Fildisi;
             renkler.pressedColor = Altin;
@@ -250,7 +263,7 @@ namespace Sarnic.Gorsel
             dugme.name = ad;
             dugme.onClick = new Button.ButtonClickedEvent();
             dugme.onClick.AddListener(tikla);
-            dugme.GetComponentInChildren<Text>(true).text = metin;
+            dugme.GetComponentInChildren<TMP_Text>(true).text = metin;
             dugme.interactable = true;
             dugme.gameObject.SetActive(true);
             return dugme;

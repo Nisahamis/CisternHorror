@@ -1,14 +1,17 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Sarnic.Gorsel
 {
-    public sealed class SarnicKapakHareketi : MonoBehaviour
+    public sealed class SarnicKapakHareketi : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] RectTransform arkaPlan;
         [SerializeField] Image sis, goz, su;
         [SerializeField] CanvasGroup perde;
+        [SerializeField] TMP_Text dokunYazisi;
         [SerializeField, Min(.05f)] float gecis = .45f;
         float t;
         bool kapaniyor;
@@ -23,6 +26,8 @@ namespace Sarnic.Gorsel
         void LateUpdate()
         {
             t += Time.unscaledDeltaTime;
+            if (dokunYazisi)
+                dokunYazisi.alpha = Mathf.Lerp(.68f, 1f, .5f + .5f * Mathf.Cos(t * 1.65f));
             if (arkaPlan)
             {
                 arkaPlan.localScale = Vector3.one * (1.045f + .012f * Mathf.Sin(t * .24f));
@@ -43,9 +48,11 @@ namespace Sarnic.Gorsel
             }
         }
 
-        public void Kapat()
+        public void OnPointerClick(PointerEventData tiklama)
         {
-            if (!kapaniyor) StartCoroutine(Karart());
+            if (tiklama.button != PointerEventData.InputButton.Left || kapaniyor) return;
+            tiklama.Use();
+            StartCoroutine(Karart());
         }
 
         IEnumerator Karart()

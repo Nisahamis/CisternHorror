@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.IO;
 using System.Linq;
@@ -117,8 +118,9 @@ namespace Sarnic.Gorsel
             Ata(hareket, "goz", goz);
             Ata(hareket, "su", su);
             Ata(hareket, "perde", perde);
-            guvenli.Find("Durum").GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 105);
-            guvenli.Find("Basla").GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -675);
+            var dokunYazisi = guvenli.Find("Durum/AltBaslik").GetComponent<TMP_Text>();
+            KapakYazisiniYerlestir(dokunYazisi);
+            Ata(hareket, "dokunYazisi", dokunYazisi);
         }
 
         static Image KatmanSprite(Transform parent, string ad, string sprite, Vector2 yer, Vector2 boyut)
@@ -146,9 +148,9 @@ namespace Sarnic.Gorsel
                 var isaret = Imge(Satir(pano, "Platform" + i, y, 90, 90, -303), Color.white);
                 isaret.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/GotikTaslak/" + adim.Item3 + "0.png");
                 var baslik = Yazi("Adım", Satir(pano, "Adim" + i, y + 37, 557, 58, 61), adim.Item1, 39, Altin, true);
-                baslik.alignment = TextAnchor.MiddleLeft;
+                baslik.alignment = TextAlignmentOptions.Left;
                 var bilgi = Yazi("Açıklama", Satir(pano, "Bilgi" + i, y - 37, 555, 93, 61), adim.Item2, 37, Fildisi);
-                bilgi.alignment = TextAnchor.MiddleLeft;
+                bilgi.alignment = TextAlignmentOptions.Left;
             }
             Dugme(alan, "Geri", "GERİ", -610);
             Kaydet(kok);

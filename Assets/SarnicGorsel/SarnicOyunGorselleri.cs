@@ -25,9 +25,7 @@ namespace Sarnic.Gorsel
         MapTile[] su, duvar;
         Tilemap suHaritasi;
         Transform suYuzeyi;
-        SarnicCikisKadraj cikis;
         MonsterDirector canavar;
-        bool sonRotaGosterildi;
         float inisSonu, ziplaAni;
 
         void OnEnable()
@@ -36,7 +34,6 @@ namespace Sarnic.Gorsel
             Oynanis.AttemptStarted += Deneme;
             Oynanis.RoutePreviewStarted += RotaBasladi;
             Oynanis.RoutePreviewEnded += RotaBitti;
-            Oynanis.SafeTileRevealed += GuvenliGosterildi;
             Oynanis.PreviewScareSlot += RotaKorkusu;
             Oynanis.DarknessChanged += atmosfer.OynanisKaranligiAta;
             Oynanis.WaterChanged += SuDegisti;
@@ -53,7 +50,6 @@ namespace Sarnic.Gorsel
             Oynanis.AttemptStarted -= Deneme;
             Oynanis.RoutePreviewStarted -= RotaBasladi;
             Oynanis.RoutePreviewEnded -= RotaBitti;
-            Oynanis.SafeTileRevealed -= GuvenliGosterildi;
             Oynanis.PreviewScareSlot -= RotaKorkusu;
             Oynanis.DarknessChanged -= atmosfer.OynanisKaranligiAta;
             Oynanis.WaterChanged -= SuDegisti;
@@ -138,8 +134,6 @@ namespace Sarnic.Gorsel
                 nis.AddComponent<SarnicDuvarAksani>().VaryantAta(nisler[row % 2 == 0 ? 3 : 0], nisler[1], nisler[2]);
                 builder.KeepClearOfTiles(nis);
             }
-            cikis = builder.Exit.GetComponent<SarnicCikisKadraj>();
-            cikis.YaklasimAta(false);
             var min = builder.Bounds.min - Vector2.one * 2;
             var max = builder.Bounds.max + Vector2.one * 2;
             oyun.cameraFollow.SetBounds(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
@@ -186,16 +180,9 @@ namespace Sarnic.Gorsel
         {
             karakter.gameObject.SetActive(true);
             inisSonu = ziplaAni = 0;
-            cikis.YaklasimAta(false);
-            sonRotaGosterildi = false;
         }
         void RotaBasladi(bool _) => atmosfer.RotaGosterimi(true);
-        void RotaBitti()
-        {
-            atmosfer.RotaGosterimi(false);
-            sonRotaGosterildi = false;
-        }
-        void GuvenliGosterildi(Tile tus) => sonRotaGosterildi = tus.Row == oyun.builder.LastRow;
+        void RotaBitti() => atmosfer.RotaGosterimi(false);
         void RotaKorkusu(Vector3 _, int __, float sure)
         {
             if (canavar) canavar.ShowPreviewGlimpse(sure);
@@ -238,13 +225,6 @@ namespace Sarnic.Gorsel
             {
                 inisSonu = 0;
                 if (oyun.State != GameState.Dead) karakter.Goster(SarnicKarakterGorseli.Poz.Bekle);
-            }
-            if (cikis)
-            {
-                bool sonYaklasim = oyun.CurrentRow >= oyun.builder.LastRow - 1;
-                bool sonGosterim = oyun.IsShowingRoute && sonRotaGosterildi &&
-                    Vector2.Distance(oyun.cameraFollow.transform.position, cikis.transform.position) < 4.6f;
-                cikis.YaklasimAta(sonGosterim || (!oyun.IsShowingRoute && sonYaklasim));
             }
         }
     }

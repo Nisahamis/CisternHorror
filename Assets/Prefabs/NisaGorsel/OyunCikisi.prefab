@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 1432622867676617526}
   - component: {fileID: 1789550772010244403}
   - component: {fileID: 566008860690221865}
-  - component: {fileID: 8061039455285192613}
   m_Layer: 0
   m_Name: OyunCikisi
   m_TagString: Untagged
@@ -95,23 +94,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Sarnic.Gameplay::Sarnic.ExitDoor
   landingPoint: {fileID: 0}
---- !u!114 &8061039455285192613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5388208482972812853}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75492ae875454fb4994d98ad166141ba, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Sarnic.Gorsel.SarnicCikisKadraj
-  cikisGorselleri:
-  - {fileID: 6018719759296502047}
-  - {fileID: 7003954773892214523}
-  gorunmeMesafesi: 4.5
-  takipHedefi: {fileID: 0}
 --- !u!1001 &3083731016074681635
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -166,18 +148,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8740735630381827132, guid: 0bf5a7ad82c6291449adfc1a9c47ab13, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0bf5a7ad82c6291449adfc1a9c47ab13, type: 3}
---- !u!1 &6018719759296502047 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8740735630381827132, guid: 0bf5a7ad82c6291449adfc1a9c47ab13, type: 3}
-  m_PrefabInstance: {fileID: 3083731016074681635}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7762077738198272014 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4716374466303284525, guid: 0bf5a7ad82c6291449adfc1a9c47ab13, type: 3}
@@ -237,7 +214,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2678043566000320019, guid: f04ca5b717c070440a64b312587a79d2, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -247,10 +224,5 @@ PrefabInstance:
 --- !u!4 &4877586380436653393 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 552239977806874041, guid: f04ca5b717c070440a64b312587a79d2, type: 3}
-  m_PrefabInstance: {fileID: 4907051868909666536}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &7003954773892214523 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2678043566000320019, guid: f04ca5b717c070440a64b312587a79d2, type: 3}
   m_PrefabInstance: {fileID: 4907051868909666536}
   m_PrefabAsset: {fileID: 0}

@@ -135,15 +135,12 @@ namespace Sarnic.Gorsel
         static ExitDoor OyunCikisi()
         {
             const string yol = PrefabYolu + "OyunCikisi.prefab";
-            var kok = new GameObject("OyunCikisi", typeof(BoxCollider2D), typeof(ExitDoor), typeof(SarnicCikisKadraj));
+            var kok = new GameObject("OyunCikisi", typeof(BoxCollider2D), typeof(ExitDoor));
             var kutu = kok.GetComponent<BoxCollider2D>();
             kutu.size = new Vector2(2.6f, 2.35f);
             kutu.isTrigger = true;
-            var kapi = Kopya(Kaynak("GotikCikis"), kok.transform, new Vector3(0, .66f), Quaternion.identity);
-            var yansima = Kopya(Kaynak("KapiYansimasi"), kok.transform, new Vector3(0, -2.24f), Quaternion.identity);
-            kapi.SetActive(false);
-            yansima.SetActive(false);
-            DiziAta(kok.GetComponent<SarnicCikisKadraj>(), "cikisGorselleri", kapi, yansima);
+            Kopya(Kaynak("GotikCikis"), kok.transform, new Vector3(0, .66f), Quaternion.identity);
+            Kopya(Kaynak("KapiYansimasi"), kok.transform, new Vector3(0, -2.24f), Quaternion.identity);
             var prefab = PrefabUtility.SaveAsPrefabAsset(kok, yol);
             Object.DestroyImmediate(kok);
             return prefab.GetComponent<ExitDoor>();

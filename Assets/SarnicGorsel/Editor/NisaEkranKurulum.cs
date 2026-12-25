@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -51,21 +52,12 @@ namespace Sarnic.Gorsel
             return imge;
         }
 
-        static Text Yazi(string ad, RectTransform parent, string metin, int boyut, Color renk, bool kalin = false)
+        static TMP_Text Yazi(string ad, RectTransform parent, string metin, int boyut, Color renk, bool kalin = false)
         {
             var kutu = Kutu(ad, parent, Vector2.one * .5f, Vector2.zero, Vector2.zero);
             Esnet(kutu, 8);
-            var text = kutu.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.text = metin;
-            text.fontSize = boyut;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.fontStyle = kalin ? FontStyle.Bold : FontStyle.Normal;
-            text.color = renk;
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = Mathf.RoundToInt(boyut * .85f);
-            text.resizeTextMaxSize = boyut;
-            text.raycastTarget = false;
+            var text = kutu.gameObject.AddComponent<TextMeshProUGUI>();
+            SarnicTerminalYazi.Bicim(text, metin, boyut, TextAlignmentOptions.Center, renk, kalin);
             return text;
         }
 
@@ -107,7 +99,7 @@ namespace Sarnic.Gorsel
         {
             var kutu = Satir(parent, ad, y, 744, 170);
             var yazi = Yazi("Etiket", Satir(kutu, "EtiketAlani", 48, 690, 64), etiket, 42, Fildisi);
-            yazi.alignment = TextAnchor.MiddleLeft;
+            yazi.alignment = TextAlignmentOptions.Left;
             var hit = Kutu("Surgu", kutu, Vector2.one * .5f, new Vector2(0, -36), new Vector2(690, 90));
             var hitImge = Imge(hit, Color.clear);
             hitImge.raycastTarget = true;
@@ -160,7 +152,7 @@ namespace Sarnic.Gorsel
         {
             var kok = Ekran(Ekranlar[0], "Kapak", out var alan);
             Baslik(alan, "SARNIÇ", "Dokun ve başla", 320, 142);
-            Dugme(alan, "Basla", "BAŞLA", -590, true);
+            KapakYazisiniYerlestir(alan.Find("Durum/AltBaslik").GetComponent<TMP_Text>());
             Kaydet(kok);
 
             kok = Ekran(Ekranlar[1], "Menu", out alan);
