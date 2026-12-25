@@ -1,10 +1,8 @@
 SARNIÇ — TESLİM NOTLARI
 
-Android test derlemesi
+Android 1.0.0 teslim adayı
 - APK: Builds/Android/SARNIC.apk
-- Sürüm: 1.0 (Android sürüm kodu 1). Paket kimliği: com.DefaultCompany.CisternHorror.
-- Boyut: 33.200.057 bayt (33,2 MB).
-- SHA-256: 326D0FD37E2BCA89DD71E2BC5A07357C1E7DF7DA0A940EAD564F157881B8A626
+- Sürüm: 1.0.0 (Android sürüm kodu 1). Paket kimliği: com.DefaultCompany.CisternHorror.
 - Android 8.0 ve üzeri, ARM64 telefon veya tablet. Portre ekran. Hedef Android API 36.
 - Unity 6000.6.6f1 Android™ profili. Başlangıç sahnesi SampleScene. Test sahneleri APK’ya dahil edilmedi.
 - APK, Android’in test imzasıyla imzalanmıştır. Aynı paket kimliğiyle farklı imzalı bir sürüm kuruluysa Android yükseltmeyi reddeder. Uygulamayı kaldırmak cihazdaki yerel ilerlemeyi silebilir.
@@ -17,32 +15,16 @@ Telefona kurulum
 Doğrulama ve bilinen sınırlamalar
 - Galaxy S8 Simulator ve 1080×1920 portre Game View’da açılış, rota, dokunma, ölüm, tekrar, bölüm geçişi ve kayıtlı bölümden devam sınandı. Kısa ve uzun parkur kontrol edildi.
 - Teslim APK’sı derleme sırasında 0 hata ve 6 uyarıyla tamamlandı. Son SampleScene Play Mode koşusunda 0 Console hatası, 0 Missing Script ve 0 Missing Prefab bulundu. Derleme uyarıları arasında eski DEVELOPMENT_BUILD kullanımı da var.
-- Fiziksel telefon testi bekliyor. İlk kurulum, açılış, dokunma, ses/titreşim, performans ve uygulamayı tamamen kapatıp açtıktan sonra kayıtlı parkura dönme cihazda teyit edilmeli.
-- İçeriklerin ekip üretimi uygunluğu için CREDITS.txt içindeki açık maddeler bekliyor. Test APK’sı Unity’nin varsayılan başlatıcı ikonunu kullanıyor. Mağaza kapağı, ekran görüntüsü seçkisi ve tanıtım videosu henüz hazır değil.
+- Fiziksel Android telefon testini proje sahibi Nisa Hamiş gerçekleştirdi ve başarılı olduğunu bildirdi.
+- Yarışma uygunluğu CREDITS.txt dosyasındaki açık maddeler nedeniyle teyit edilmedi. Ekip üretimi fener çizimi doğrulanamadığından özel ikon ve Adaptive Icon katmanları yok. Başlatıcı Unity ikonuna başvurmaz.
 
-Final ZIP dizin planı
+Final teslim adayı
 
-SARNIC_TESLIM/
-  Android/
-    SARNIC.apk
-  UnityProjesi/
-    Assets/
-    Packages/
-    ProjectSettings/
-    Tools/
-    Docs/
-  Medya/
-    Kapak/
-    EkranGoruntuleri/
-    TanitimVideosu/
-  README.md
+SARNIC_TESLIM.zip
+  SARNIC.apk
   EKIP_GOREVLERI.txt
   CREDITS.txt
-  ITCH_IO_ACIKLAMA.md
   TESLIM_NOTLARI.txt
+  README.md
 
-Yerel hazırlık dizini Builds/Teslim_Hazirlik altında bulunur. Arşiv hazırlanırken depodaki belgeler ve doğrulanmış APK yukarıdaki konumlara kopyalanır. UnityProjesi klasörü izlenen proje kaynaklarını içerir. Library, Temp, Logs, UserSettings, .git ve imzalama anahtarları arşiv kapsamı dışındadır.
-
-Medya taslağı: Açılış, iki platformlu başlangıç, üçlü ve dönüşlü parkur, korku anı ve kapıya yaklaşım olmak üzere beş gerçek oyun karesi. Mümkünse 1080×1920 portre, editör veya telefon çerçevesi olmadan. Kapak ve kısa tanıtım videosu, doğrulanmış oyun görüntülerinden hazırlanır. Konsept görselleri oyun ekran görüntüsü olarak kullanılmaz.
-
-Fiziksel telefon testi, içerik kaynaklarının teyidi ve yarışma teslim biçimi kontrolü tamamlandığında ZIP oluşturulur. Şu anda yalnızca dizin yapısı hazırlanmıştır.
+Türkçe ve İngilizce itch.io tanıtımı ile varsa mevcut tanıtım dosyaları ayrı klasörde tutulur. Yarışma kaynak proje isterse temiz Unity kaynakları ayrı bir paket olarak hazırlanır. Yarışma uygunluğuna ilişkin açık maddeler CREDITS.txt dosyasındadır.

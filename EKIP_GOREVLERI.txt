@@ -1,6 +1,6 @@
 SARNIÇ — EKİP GÖREVLERİ
 
-Kaynak: Nisahamis/CisternHorror, entegrasyon/nisa-gorsel.
+Kaynak: Nisahamis/CisternHorror. Ekip katkıları entegrasyon/nisa-gorsel geçmişinde izlenebilir.
 Bu belge, tamamlandığı kaynak kodu ve GitHub geçmişinden doğrulanabilen işleri listeler.
 
 Nisa Hamiş | Görsel tasarım, entegrasyon ve teslim
@@ -26,3 +26,4 @@ https://github.com/Nisahamis/CisternHorror/pull/1
 
 Üretim beyanı
 Commit yazarlığı, her görselin veya sesin elle üretildiğini kanıtlamaz. Prototip içerikler, Codex desteği ve Unity kaynakları CREDITS.txt dosyasında belirtilir.
+Fiziksel Android telefon testini proje sahibi Nisa Hamiş gerçekleştirdi ve başarılı olduğunu bildirdi.

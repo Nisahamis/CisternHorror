@@ -4,6 +4,8 @@
 
 SARNIÇ, yükselen suyun ortasında güvenli yolu hatırlamaya dayalı, tek oyunculu bir 2D atmosferik korku ve hafıza bulmacasıdır. Fenerciyi gotik sarnıcın renkli platformlarından geçir ve ışıklı çıkışa ulaştır.
 
+**Sürüm 1.0.0** · Android ARM64 · Fiziksel Android telefon testi proje sahibi tarafından başarıyla tamamlandı.
+
 ## Oynanış
 
 - Bölüm başında kamera parkuru dolaşır ve her sıradaki güvenli platform bir kez parlar. Gösterim bitince ışık azalır, hareket açılır ve su yükselmeye başlar.
@@ -27,7 +29,7 @@ SARNIÇ, yükselen suyun ortasında güvenli yolu hatırlamaya dayalı, tek oyun
 2. Projeyi al ve Unity Hub’da proje kökünü aç.
 
    ```sh
-   git clone --branch entegrasyon/nisa-gorsel https://github.com/Nisahamis/CisternHorror.git
+   git clone --branch main https://github.com/Nisahamis/CisternHorror.git
    ```
 
 3. Unity’nin **Universal 2D URP** paketlerini yüklemesini bekle. [SampleScene](Assets/Scenes/SampleScene.unity) sahnesini aç, **Play**’e bas, açılışa dokun ve menüden **Başla**’yı seç.

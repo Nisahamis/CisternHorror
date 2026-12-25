@@ -11,7 +11,7 @@ Ses
 Font ve teknik içerik
 - Sarnic Terminal, proje için Codex desteğiyle hazırlanmış monospace fonttur. Kaynak çizimleri Tools/sarnic_terminal_font.py dosyasında, TTF ve Unity SDF atlası Assets/SarnicGorsel/Fonts altında bulunur. Consolas font dosyası dağıtılmaz.
 - TextMeshPro Mobile SDF shader’ı, shader include dosyası ve satır kırma tabloları Unity’nin kurulu Unity UI / TextMeshPro Essential Resources içeriğinden gelir. Bunlar Assets/SarnicGorsel/Fonts/TMP altında bulunur.
-- Unity 6000.6.6f1, Universal Render Pipeline, Unity UI / TextMeshPro, Input System ve diğer motor paketlerinin sürümleri Packages/manifest.json ve Packages/packages-lock.json dosyalarında listelenir. Unity proje şablonu başlangıç altyapısına dahildir. Android profilinde özel başlatıcı ikonu atanmadığı için test APK’sı Unity’nin varsayılan ikonunu kullanır. Bu teknik bileşenler ekip ürünü olarak kredilendirilmez.
+- Unity 6000.6.6f1, Universal Render Pipeline, Unity UI / TextMeshPro, Input System ve diğer motor paketlerinin sürümleri Packages/manifest.json ve Packages/packages-lock.json dosyalarında listelenir. Unity proje şablonu başlangıç altyapısına dahildir. Ekip üretimi teyit edilmiş bağımsız fener çizimi bulunmadığından özel Android ikonu hazırlanmadı. APK başlatıcı manifestinde Unity ikonuna başvurulmaz. Android kendi sistem simgesini gösterebilir.
 
 Codex desteği ve ekip üretimi kontrolü
 - Codex görsel taslak, font/arayüz çalışması, entegrasyon, test ve belge hazırlığında kullanıldı. Kodla üretilen görseller ve sesler, kökenleri ve teslim statüleriyle yukarıda belirtilmiştir.

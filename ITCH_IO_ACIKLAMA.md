@@ -1,5 +1,7 @@
 # SARNIÇ
 
+**1.0.0 · Android (ARM64)**
+
 ## Türkçe
 
 **Hatırla. Sessiz kal. Hayatta kal.**
