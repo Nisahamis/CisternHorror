@@ -1,11 +1,12 @@
 SARNIÇ — TESLİM NOTLARI
 
 Android 1.0.0 teslim adayı
-- APK: Builds/Android/SARNIC.apk
-- Sürüm: 1.0.0 (Android sürüm kodu 1). Paket kimliği: com.DefaultCompany.CisternHorror.
+- Paket içindeki dosya: SARNIC.apk (33.739.041 bayt).
+- SHA-256: 39d13128662205eeee36e06a8880487d49d5b1d03a9ce5ef5cf35f3e82dcf1eb
+- Sürüm: 1.0.0 (Android sürüm kodu 1). Paket kimliği: com.DefaultCompany.SARNI.
 - Android 8.0 ve üzeri, ARM64 telefon veya tablet. Portre ekran. Hedef Android API 36.
 - Unity 6000.6.6f1 Android™ profili. Başlangıç sahnesi SampleScene. Test sahneleri APK’ya dahil edilmedi.
-- APK, Android’in test imzasıyla imzalanmıştır. Aynı paket kimliğiyle farklı imzalı bir sürüm kuruluysa Android yükseltmeyi reddeder. Uygulamayı kaldırmak cihazdaki yerel ilerlemeyi silebilir.
+- APK Signature Scheme v2 imzası doğrulandı. İmzalayan sertifika Android Debug’dır. Aynı paket kimliğiyle farklı imzalı bir sürüm kuruluysa Android yükseltmeyi reddeder. Uygulamayı kaldırmak cihazdaki yerel ilerlemeyi silebilir.
 
 Telefona kurulum
 1. SARNIC.apk dosyasını telefona aktar ve dosya yöneticisinden aç.
@@ -13,10 +14,10 @@ Telefona kurulum
 3. SARNIÇ’ı aç, kapakta ekrana dokun ve ana menüden Başla’yı seç.
 
 Doğrulama ve bilinen sınırlamalar
-- Galaxy S8 Simulator ve 1080×1920 portre Game View’da açılış, rota, dokunma, ölüm, tekrar, bölüm geçişi ve kayıtlı bölümden devam sınandı. Kısa ve uzun parkur kontrol edildi.
-- Teslim APK’sı derleme sırasında 0 hata ve 6 uyarıyla tamamlandı. Son SampleScene Play Mode koşusunda 0 Console hatası, 0 Missing Script ve 0 Missing Prefab bulundu. Derleme uyarıları arasında eski DEVELOPMENT_BUILD kullanımı da var.
-- Fiziksel Android telefon testini proje sahibi Nisa Hamiş gerçekleştirdi ve başarılı olduğunu bildirdi.
-- Yarışma uygunluğu CREDITS.txt dosyasındaki açık maddeler nedeniyle teyit edilmedi. Ekip üretimi fener çizimi doğrulanamadığından özel ikon ve Adaptive Icon katmanları yok. Başlatıcı Unity ikonuna başvurmaz.
+- Önceki Galaxy S8 Simulator ve 1080×1920 portre Game View testlerinde açılış, rota, dokunma, ölüm, tekrar, bölüm geçişi, kayıtlı bölümden devam ve farklı parkur uzunlukları sınandı.
+- Son Android derlemesi başarıyla tamamlandı. Derleme günlüğünde eski DEVELOPMENT_BUILD direktifi ve TextMeshPro’nun IL2CPP derlemesi hakkında uyarılar yer alıyor. Önceki SampleScene Play Mode koşusunda Console hatası, Missing Script ve Missing Prefab bulunmadı.
+- Nisa Hamiş önceki APK’nın oynanışını ve son APK’nın özel başlatıcı ikonunu fiziksel Android telefonda ayrı ayrı doğruladı.
+- Yarışma uygunluğu henüz teyit edilmedi. Görsel ve font kökeni ile Codex kullanımı için CREDITS.txt dosyasına bak.
 
 Final teslim adayı
 
@@ -27,4 +28,4 @@ SARNIC_TESLIM.zip
   TESLIM_NOTLARI.txt
   README.md
 
-Türkçe ve İngilizce itch.io tanıtımı ile varsa mevcut tanıtım dosyaları ayrı klasörde tutulur. Yarışma kaynak proje isterse temiz Unity kaynakları ayrı bir paket olarak hazırlanır. Yarışma uygunluğuna ilişkin açık maddeler CREDITS.txt dosyasındadır.
+SARNIC_KAYNAK_KOD.zip, temiz Unity projesini içerir. Türkçe ve İngilizce itch.io tanıtımı ile mevcut tanıtım dosyaları ayrıca tutulur.

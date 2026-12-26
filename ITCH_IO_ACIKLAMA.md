@@ -1,6 +1,6 @@
 # SARNIÇ
 
-**1.0.0 · Android (ARM64)**
+**1.0.0 · Android 8.0+ (ARM64)**
 
 ## Türkçe
 

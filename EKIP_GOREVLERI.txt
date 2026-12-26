@@ -1,13 +1,15 @@
 SARNIÇ — EKİP GÖREVLERİ
 
-Kaynak: Nisahamis/CisternHorror. Ekip katkıları entegrasyon/nisa-gorsel geçmişinde izlenebilir.
+Kaynak: Nisahamis/CisternHorror. Üç ekip üyesinin commit geçmişi PR #3 ile main dalına alındı.
+https://github.com/Nisahamis/CisternHorror/pull/3
 Bu belge, tamamlandığı kaynak kodu ve GitHub geçmişinden doğrulanabilen işleri listeler.
 
 Nisa Hamiş | Görsel tasarım, entegrasyon ve teslim
 - Modüler gotik sarnıç çevresini, üç atmosferin görsel katmanlarını, su ve yansımaları, renkli mekanik platformları ve çıkış görsellerini projeye ekledi.
 - Fenerci’nin görsel ve animasyon akışını, açılış ile menülerin görsel düzenini ve Unity prova sahnelerini hazırladı. Görselleri ekip sistemlerine bağladı ve performans düzenlemelerini kaydetti.
 - Birleşik SampleScene akışının, kullanıcı testi sonrası düzenlemelerin ve Android başlatıcı ayarlarının teslim commit’leri Nisa’nın dalında bulunuyor. Kapsama arayüz düzeni, devam kaydı, rota gösterim temposu ve SARNIÇ uygulama adı giriyor.
-Kanıt: d5a7888, d0bf0e4, f561328, 159e873, 6b1a783, eaa3b56, 5db7eee, 8d31a50.
+- Unity’de özel Android ikonunu ve Adaptive Icon katmanlarını tanımladı. Son APK’nın başlatıcı manifestini düzeltti ve ikonu fiziksel telefonda kontrol etti.
+Kanıt: d5a7888, d0bf0e4, f561328, 159e873, 6b1a783, eaa3b56, 5db7eee, 8d31a50, fdf8054 ve son başlatıcı manifesti güncellemesi.
 https://github.com/Nisahamis/CisternHorror/tree/gorsel-tasarim
 
 Yeliz Nur Toğantimür | Oynanış ve algoritmik bölüm üretimi
@@ -26,4 +28,4 @@ https://github.com/Nisahamis/CisternHorror/pull/1
 
 Üretim beyanı
 Commit yazarlığı, her görselin veya sesin elle üretildiğini kanıtlamaz. Prototip içerikler, Codex desteği ve Unity kaynakları CREDITS.txt dosyasında belirtilir.
-Fiziksel Android telefon testini proje sahibi Nisa Hamiş gerçekleştirdi ve başarılı olduğunu bildirdi.
+Fiziksel Android oynanış testi ve son APK’nın ikon kontrolü Nisa Hamiş tarafından ayrı ayrı yapıldı. Her ikisinin de başarılı olduğunu bildirdi.

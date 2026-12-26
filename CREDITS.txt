@@ -4,6 +4,7 @@ Görseller
 - Sarnıç geometrisi, karolar, sütunlar, platformlar, Fenerci, arayüz, logo ve efekt grafikleri Nisa’nın görsel dalı üzerinden projeye alınmıştır. Kaynak klasörler Assets/Sprites/SarnicPrototip, GotikTaslak, NisaVekil ve NisaRevizyon ile Assets/Animations/NisaGorsel ve ilgili prefab’lardır.
 - KapakSarnic.png, Unity’deki sarnıç sahnesinden alınmış bir render olarak belgelenmiştir. Depodaki görsel üretim betiği Tools/sarnic_gorsel_taslak.py dosyasıdır. Önceki görsel teslim notunda karolar, dekorlar, Fenerci, platform kareleri, logo, kapak ve arayüz grafikleri ekipçe değiştirilebilir taslaklar olarak işaretlenmiştir.
 - Gerçek oyundaki canavar ve göz sprite’ları, atanmış HorrorConfig görselleri bulunmadığından Zozan’ın Assets/Scripts/KorkuArayuz/ProceduralSprites.cs kodundan oluşturulur. HUD’daki piksel kalpler HorrorUI.cs içinde kodla çizilir.
+- Android Adaptive Icon ön planı, Nisa’nın fdf8054 commit’inde eklediği Assets/AppIcon/SarnicIcon.png dosyasıdır. Arka plan Assets/Sprites/SarnicPrototip/AcikSu0.png dosyasından gelir. İkonun kaynak görselinin üretim yöntemi ve yarışma uygunluğu ayrıca teyit edilmemiştir.
 
 Ses
 - Su döngüsü ve damlalar, kalp atışı, doğru ve yanlış platform, canavar kükremesi ve saldırı efektleri Zozan’ın ProceduralAudio.cs ve HorrorAudio.cs kodundan gelir. Depoda oyuna atanmış ayrı müzik kaydı veya hazır ses klibi bulunmadı.
@@ -11,7 +12,7 @@ Ses
 Font ve teknik içerik
 - Sarnic Terminal, proje için Codex desteğiyle hazırlanmış monospace fonttur. Kaynak çizimleri Tools/sarnic_terminal_font.py dosyasında, TTF ve Unity SDF atlası Assets/SarnicGorsel/Fonts altında bulunur. Consolas font dosyası dağıtılmaz.
 - TextMeshPro Mobile SDF shader’ı, shader include dosyası ve satır kırma tabloları Unity’nin kurulu Unity UI / TextMeshPro Essential Resources içeriğinden gelir. Bunlar Assets/SarnicGorsel/Fonts/TMP altında bulunur.
-- Unity 6000.6.6f1, Universal Render Pipeline, Unity UI / TextMeshPro, Input System ve diğer motor paketlerinin sürümleri Packages/manifest.json ve Packages/packages-lock.json dosyalarında listelenir. Unity proje şablonu başlangıç altyapısına dahildir. Ekip üretimi teyit edilmiş bağımsız fener çizimi bulunmadığından özel Android ikonu hazırlanmadı. APK başlatıcı manifestinde Unity ikonuna başvurulmaz. Android kendi sistem simgesini gösterebilir.
+- Unity 6000.6.6f1, Universal Render Pipeline, Unity UI / TextMeshPro, Input System ve diğer motor paketlerinin sürümleri Packages/manifest.json ve Packages/packages-lock.json dosyalarında listelenir. Unity proje şablonu başlangıç altyapısına dahildir.
 
 Codex desteği ve ekip üretimi kontrolü
 - Codex görsel taslak, font/arayüz çalışması, entegrasyon, test ve belge hazırlığında kullanıldı. Kodla üretilen görseller ve sesler, kökenleri ve teslim statüleriyle yukarıda belirtilmiştir.

@@ -4,7 +4,7 @@
 
 SARNIÇ, yükselen suyun ortasında güvenli yolu hatırlamaya dayalı, tek oyunculu bir 2D atmosferik korku ve hafıza bulmacasıdır. Fenerciyi gotik sarnıcın renkli platformlarından geçir ve ışıklı çıkışa ulaştır.
 
-**Sürüm 1.0.0** · Android ARM64 · Fiziksel Android telefon testi proje sahibi tarafından başarıyla tamamlandı.
+**Sürüm 1.0.0** · Android 8.0+ (ARM64) · Proje sahibi Nisa Hamiş, fiziksel Android telefonda oynanışı ve son APK’nın özel başlatıcı ikonunu doğruladı.
 
 ## Oynanış
 
@@ -38,7 +38,7 @@ SARNIÇ, yükselen suyun ortasında güvenli yolu hatırlamaya dayalı, tek oyun
 
 ## Teslim ve kaynaklar
 
-- [APK kurulumu, doğrulama durumu ve ZIP dizin planı](TESLIM_NOTLARI.txt)
+- [APK kurulumu, SHA-256 ve teslim paketleri](TESLIM_NOTLARI.txt)
 - [Commit’lerle doğrulanan ekip görevleri](EKIP_GOREVLERI.txt)
 - [İçerik kaynakları ve yarışma uygunluğu kontrolü](CREDITS.txt)
 - [Türkçe ve İngilizce itch.io tanıtımı](ITCH_IO_ACIKLAMA.md)
